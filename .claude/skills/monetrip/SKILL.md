@@ -27,6 +27,7 @@ currency, press **Settle up** to get the payback plan with the fewest transfers.
 | `firestore.rules` | Security rules. **Not deployed by git** — Markus pastes them into the Firebase console. |
 | `firebase-config.js` | Public web config for project `monetrip-2aa9b`. The apiKey is not a secret. |
 | `tools/bump-version.py` | Bumps every `?v=` (index.html + module imports in app.js). Run before every commit. |
+| `tools/make-images.js` | Draws the app icons and `og-image.png` (link preview) with Playwright. Bump the `og-image.png?v=` in index.html after. |
 | `tools/test/` | Playwright smoke test with a fake Firebase (see Testing). |
 
 ## Data model (Cloud Firestore, region europe-west3)
