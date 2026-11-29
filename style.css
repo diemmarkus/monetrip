@@ -6,7 +6,7 @@
 /* Layout: a single narrow column — trips list, then a trip "ticket" with balances, payback plan and expense ledger. */
 :root{
   --bg:#f2f4f3; --surface:#ffffff; --ink:#15231f; --muted:#5d6b67; --line:#d9e0dd;
-  --accent:#34e5eb; --accent-ink:#03363a; --accent-soft:#d9f8fa; --accent-text:#07767c;
+  --accent:#34e5eb; --accent-ink:#03363a; --accent-soft:#d9f8fa; --accent-text:#07767c; --seg-2:#07767c;
   --bar-pos:#34e5eb; --bar-neg:#ed9726; --danger:#b23a2e;
   --owe:#b0620a; --get:#07767c; --warn:#9a6a00; --warn-soft:#fbf1d8;
   --display:"Plus Jakarta Sans",ui-sans-serif,system-ui,sans-serif;
@@ -16,13 +16,13 @@
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#0f1715; --surface:#17221f; --ink:#e6eeeb; --muted:#93a39e; --line:#2a3834;
-  --accent:#34e5eb; --accent-ink:#03363a; --accent-soft:#0f3a3d; --accent-text:#34e5eb;
+  --accent:#34e5eb; --accent-ink:#03363a; --accent-soft:#0f3a3d; --accent-text:#34e5eb; --seg-2:#c8d6d2;
   --bar-pos:#34e5eb; --bar-neg:#ed9726; --danger:#f08a7e;
   --owe:#ed9726; --get:#34e5eb; --warn:#e7bb57; --warn-soft:#352c14; color-scheme:dark;
   --cat-1:#16a2a8; --cat-2:#cc7b12; --cat-3:#e2588a; --cat-4:#6b9e1a; --cat-5:#9479e0; --cat-6:#a88c14; --cat-7:#1789c4; --cat-other:#5b6b66;}}
 :root[data-theme="dark"]{
   --bg:#0f1715; --surface:#17221f; --ink:#e6eeeb; --muted:#93a39e; --line:#2a3834;
-  --accent:#34e5eb; --accent-ink:#03363a; --accent-soft:#0f3a3d; --accent-text:#34e5eb;
+  --accent:#34e5eb; --accent-ink:#03363a; --accent-soft:#0f3a3d; --accent-text:#34e5eb; --seg-2:#c8d6d2;
   --bar-pos:#34e5eb; --bar-neg:#ed9726; --danger:#f08a7e;
   --owe:#ed9726; --get:#34e5eb; --warn:#e7bb57; --warn-soft:#352c14; color-scheme:dark;
   --cat-1:#16a2a8; --cat-2:#cc7b12; --cat-3:#e2588a; --cat-4:#6b9e1a; --cat-5:#9479e0; --cat-6:#a88c14; --cat-7:#1789c4; --cat-other:#5b6b66;}

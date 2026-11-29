@@ -3,11 +3,11 @@ import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signI
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, query, where, onSnapshot, getDoc, setDoc as fsSet, updateDoc as fsUpdate, deleteDoc as fsDelete, arrayUnion, deleteField, FieldPath }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js?v=122";
-import { settle, balances } from "./settle.js?v=122";
-import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=122";
-import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=122";
-import { legalDoc } from "./legal.js?v=122";
+import { firebaseConfig } from "./firebase-config.js?v=123";
+import { settle, balances } from "./settle.js?v=123";
+import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=123";
+import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=123";
+import { legalDoc } from "./legal.js?v=123";
 
 const CURRENCIES = ["EUR","USD","GBP","CHF","CZK","HUF","PLN","TRY","SEK","NOK","DKK","JPY","CAD","AUD","THB"];
 const $ = (s, r = document) => r.querySelector(s);
@@ -782,7 +782,7 @@ function tripView() {
   const byNameBal = [...ids].sort((a, b) => memberName(t, a).localeCompare(memberName(t, b), locale(), { sensitivity: "base" }));
   const nonZero = ids.map(id => Math.abs(bal[id])).filter(v => v > 0);
   const uniform = ids.length >= 2 && nonZero.every(v => v === nonZero[0]);
-  const SEG = ["var(--accent)", "var(--accent-text)", "var(--muted)", "var(--line)"];
+  const SEG = ["var(--accent)", "var(--seg-2)", "var(--bar-neg)", "var(--muted)"]; // distinct in light and dark
   const segColor = id => SEG[byNameBal.indexOf(id) % SEG.length];
   const totalPaid = ids.reduce((sum, id) => sum + paid[id], 0);
   const balanceBody = () => {
