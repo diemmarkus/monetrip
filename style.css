@@ -465,19 +465,20 @@ html.booting #app button:not(.trip):not(.back):not(.fab):not(#sheet *),html.boot
   background:transparent;color:var(--accent-ink);caret-color:var(--accent-ink);font:700 30px/1.15 var(--display);letter-spacing:-.01em;outline:none}
 .rename input.long{font-size:22px}
 .rename input::selection{background:var(--accent-ink);color:var(--accent)}
-.rename .rn-ok,.rename .rn-x{flex:none;width:38px;height:38px;min-height:38px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:17px;font-weight:700}
+.rename .rn-ok,.rename .rn-x{flex:none;width:38px;height:38px;min-height:38px;padding:0;border-radius:50%;display:grid;place-items:center}
 .rename .rn-ok{background:var(--accent-ink);color:var(--accent);border:none}
 .rename .rn-x{background:none;border:none;color:var(--accent-ink);opacity:.75}
-/* Optional trip photo: fills the teal head, text in white over a dark fade */
+/* Optional trip photo: taller head, the photo fades into the card below; text in the card's ink colour */
 .rename{flex-wrap:wrap}
 .rn-photo{flex-basis:100%;display:flex;gap:8px;margin-top:6px}
-.rn-photo-btn{display:inline-flex;align-items:center;min-height:34px;padding:4px 12px;border-radius:999px;border:1.5px solid currentColor;background:none;color:inherit;font-size:13px;font-weight:600;cursor:pointer}
-.ticket.has-photo{min-height:170px;align-content:end;color:#fff;
-  background:linear-gradient(180deg,rgba(0,0,0,.05) 20%,rgba(0,0,0,.62)),var(--photo) center/cover no-repeat,var(--accent)}
-.ticket.has-photo h1,.ticket.has-photo .meta{text-shadow:0 1px 3px rgba(0,0,0,.5)}
-.ticket.has-photo .icon-btn{color:#fff}
-.ticket.has-photo .rename input{color:#fff;caret-color:#fff;border-bottom-color:#fff}
-.ticket.has-photo .rename input::selection{background:#fff;color:#000}
-.ticket.has-photo .rn-ok{background:#fff;color:#000}
-.ticket.has-photo .rn-x{color:#fff}
+.rn-photo-btn{display:grid;place-items:center;width:38px;height:38px;min-height:38px;padding:0;border-radius:50%;border:1.5px solid currentColor;background:none;color:inherit;cursor:pointer}
+.ticket.has-photo{min-height:250px;align-content:end;color:var(--ink);
+  background:linear-gradient(180deg,transparent 0%,transparent 35%,color-mix(in srgb,var(--surface) 70%,transparent) 72%,var(--surface) 100%),var(--photo) center/cover no-repeat,var(--surface)}
+.ticket.has-photo h1,.ticket.has-photo .meta{text-shadow:0 0 12px var(--surface),0 0 2px var(--surface)}
+.ticket.has-photo .icon-btn{color:var(--ink)}
+.ticket.has-photo .rename input{color:var(--ink);caret-color:var(--ink);border-bottom-color:var(--ink)}
+.ticket.has-photo .rename input::selection{background:var(--ink);color:var(--surface)}
+.ticket.has-photo .rn-ok{background:var(--ink);color:var(--surface)}
+.ticket.has-photo .rn-x,.ticket.has-photo .rn-photo-btn{color:var(--ink);background:color-mix(in srgb,var(--surface) 55%,transparent)}
+.hero .ticket.has-photo + .hero-bal{padding-top:8px}
 .rename input{flex:1 1 0}

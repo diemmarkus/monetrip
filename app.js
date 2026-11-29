@@ -3,11 +3,11 @@ import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signI
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, query, where, onSnapshot, getDoc, setDoc as fsSet, updateDoc as fsUpdate, deleteDoc as fsDelete, arrayUnion, deleteField, FieldPath }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js?v=139";
-import { settle, balances } from "./settle.js?v=139";
-import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=139";
-import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=139";
-import { legalDoc } from "./legal.js?v=139";
+import { firebaseConfig } from "./firebase-config.js?v=140";
+import { settle, balances } from "./settle.js?v=140";
+import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=140";
+import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=140";
+import { legalDoc } from "./legal.js?v=140";
 
 const CURRENCIES = ["EUR","USD","GBP","CHF","CZK","HUF","PLN","TRY","SEK","NOK","DKK","JPY","CAD","AUD","THB"];
 const $ = (s, r = document) => r.querySelector(s);
@@ -528,6 +528,16 @@ function rememberExpenses(id, list) {
   delete expCache[id]; expCache[id] = list; // newest last
   const ids = Object.keys(expCache); for (const old of ids.slice(0, Math.max(0, ids.length - EXP_CACHE_TRIPS))) delete expCache[old];
 }
+/* ---------- small line icons ---------- */
+const ICON = d => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICONS = {
+  check: ICON('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+  x: ICON('<path d="M6 6l12 12M18 6L6 18"/>'),
+  camera: ICON('<path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.5" r="3.5"/>'),
+  trash: ICON('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1.5 1.5 0 0 0 1.5 1.4h7A1.5 1.5 0 0 0 17 19l1-12M9 7V4.5h6V7"/>'),
+};
+function svgBtn(attrs, svg) { const b = h("button", attrs); b.innerHTML = svg; return b; }
+
 /* ---------- trip header photo ----------
    Stored inside the trip document as a small JPEG data URL (no Firebase Storage needed, which would
    require a paid plan). Scaled down on the phone to fit well under Firestore's 1 MB document limit. */
@@ -747,13 +757,15 @@ function tripView() {
         h("input", { id: "rname", name: "rname", value: t.name, maxlength: 60, required: true, "aria-label": tr("home.tripName"),
           autocomplete: "off", enterkeyhint: "done", class: t.name.length > 18 ? "long" : null,
           onkeydown: e => { if (e.key === "Escape") { ui.renaming = null; render(); } } }),
-        h("button", { type: "submit", class: "rn-ok", title: tr("save"), "aria-label": tr("save") }, "✓"),
-        h("button", { type: "button", class: "rn-x", title: tr("cancel"), "aria-label": tr("cancel"), onclick: () => { ui.renaming = null; render(); } }, "✕"),
-        // Optional header photo (admin only, like renaming).
+        svgBtn({ type: "submit", class: "rn-ok", title: tr("save"), "aria-label": tr("save") }, ICONS.check),
+        svgBtn({ type: "button", class: "rn-x", title: tr("cancel"), "aria-label": tr("cancel"), onclick: () => { ui.renaming = null; render(); } }, ICONS.x),
+        // Optional header photo (admin only, like renaming): camera to add/change, bin to remove.
         h("div", { class: "rn-photo" },
-          h("label", { class: "rn-photo-btn" }, t.photo ? tr("photo.change") : tr("photo.add"),
-            h("input", { type: "file", accept: "image/*", hidden: true, onchange: e => { const f = e.target.files?.[0]; if (f) setTripPhoto(t, f); e.target.value = ""; } })),
-          t.photo ? h("button", { type: "button", class: "rn-photo-btn", onclick: () => removeTripPhoto(t) }, tr("photo.remove")) : null))
+          (() => { const l = h("label", { class: "rn-photo-btn", title: t.photo ? tr("photo.change") : tr("photo.add"), "aria-label": t.photo ? tr("photo.change") : tr("photo.add"), tabindex: 0,
+              onkeydown: e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); l.querySelector("input").click(); } } },
+              h("input", { type: "file", accept: "image/*", hidden: true, onchange: e => { const f = e.target.files?.[0]; if (f) setTripPhoto(t, f); e.target.value = ""; } }));
+            l.insertAdjacentHTML("afterbegin", ICONS.camera); return l; })(),
+          t.photo ? svgBtn({ type: "button", class: "rn-photo-btn", title: tr("photo.remove"), "aria-label": tr("photo.remove"), onclick: () => removeTripPhoto(t) }, ICONS.trash) : null))
     : h("div", { class: "title-row" }, h("h1", { class: t.name.length > 18 ? "long" : null, text: t.name }),
         isAdmin ? h("button", { class: "icon-btn", title: tr("trip.rename"), "aria-label": tr("trip.rename"),
           onclick: () => { ui.renaming = t.id; render(); const i = document.getElementById("rname"); i.value = t.name; i.focus(); i.select(); } }) : null);
