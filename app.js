@@ -3,11 +3,11 @@ import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signI
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, query, where, onSnapshot, getDoc, setDoc as fsSet, updateDoc as fsUpdate, deleteDoc as fsDelete, arrayUnion, arrayRemove, deleteField, FieldPath }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js?v=154";
-import { settle, balances } from "./settle.js?v=154";
-import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=154";
-import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=154";
-import { legalDoc } from "./legal.js?v=154";
+import { firebaseConfig } from "./firebase-config.js?v=155";
+import { settle, balances } from "./settle.js?v=155";
+import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=155";
+import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=155";
+import { legalDoc } from "./legal.js?v=155";
 
 const CURRENCIES = ["EUR","USD","GBP","CHF","CZK","HUF","PLN","TRY","SEK","NOK","DKK","JPY","CAD","AUD","THB"];
 const $ = (s, r = document) => r.querySelector(s);
@@ -873,17 +873,21 @@ function tripView() {
   const s = t.settlement;
   if (s) {
     const stale = cur.expenses.some(e => (e.changed || e.at || 0) > s.at) || s.count !== cur.expenses.length;
+    // Compact plan: one line per transfer (from → to, amount, round ✓ to mark it paid); yours first and highlighted.
     const minePay = s.transfers.filter(x => x.from === mine || x.to === mine), others = s.transfers.filter(x => !(x.from === mine || x.to === mine));
+    const who = id => { if (id !== mine) return memberName(t, id); const y = tr("you"); return y.charAt(0).toUpperCase() + y.slice(1); };
     const row = x => {
       const isMine = x.from === mine || x.to === mine;
-      const label = x.from === mine ? [tr("pay.youPay"), h("b", { text: memberName(t, x.to) })] : x.to === mine ? [h("b", { text: memberName(t, x.from) }), tr("pay.paysYou")] : [h("b", { text: memberName(t, x.from) }), h("span", { class: "arrow" }, " → "), h("b", { text: memberName(t, x.to) })];
-      return h("div", { class: "pay" + (isMine ? " mine" : "") }, h("span", {}, label), h("span", { class: "num", text: money(x.amount, s.currency || ccy) }),
-        h("button", { onclick: ev => markPaid(t, x, ev.currentTarget) }, tr("pay.markPaid")));
+      return h("div", { class: "pay" + (isMine ? " mine" : "") },
+        h("span", { class: "pay-who" }, h("b", { text: who(x.from) }), h("span", { class: "arrow", "aria-label": tr("pay.to") }, " → "), h("b", { text: who(x.to) })),
+        h("span", { class: "num", text: money(x.amount, s.currency || ccy) }),
+        svgBtn({ type: "button", class: "pay-ok", title: tr("pay.markPaid"), "aria-label": `${tr("pay.markPaid")}: ${memberName(t, x.from)} → ${memberName(t, x.to)}`,
+          onclick: ev => markPaid(t, x, ev.currentTarget) }, ICONS.check));
     };
-    out.push(h("div", { class: "panel needs-exp" },
+    out.push(h("div", { class: "panel needs-exp payback" },
       h("div", { class: "top" }, h("h2", { text: tr("pay.title") }),
         h("span", { class: "head-right" },
-          h("span", { class: "muted", text: tr("pay.left", { n: s.transfers.length }) }),
+          s.transfers.length ? h("span", { class: "muted", text: tr("pay.left", { n: s.transfers.length }) }) : null,
           h("button", { class: "icon-btn close-btn", title: tr("pay.close"), "aria-label": tr("pay.close"), onclick: async ev => {
             // Hide straight away and save, without a confirmation toast.
             const panel = ev.currentTarget.closest(".panel");
@@ -892,10 +896,9 @@ function tripView() {
             catch { panel.hidden = false; toast(tr("pay.closeFailed")); }
           } }, "✕"))),
       stale ? h("p", { class: "notice", text: tr("pay.stale") }) : null,
-      s.transfers.length ? h("p", { class: "muted small", text: tr("pay.howItWorks") }) : null,
       !s.transfers.length ? h("p", { class: "muted", text: tr("pay.allEven") }) : null,
-      minePay.length ? h("h3", { text: tr("pay.yourList") }) : s.transfers.length ? h("p", { class: "muted", text: tr("pay.youEven") }) : null,
-      minePay.map(row), others.length ? h("h3", { text: tr("pay.others") }) : null, others.map(row)));
+      s.transfers.length ? h("div", { class: "pay-list" }, minePay.map(row), others.map(row)) : null,
+      s.transfers.length ? h("p", { class: "muted small pay-hint", text: tr("pay.tapToMark") }) : null));
   }
 
   /* balances */

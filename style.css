@@ -504,3 +504,16 @@ html.booting #app .trip-swipe{pointer-events:auto} /* trip rows open during sign
   background:linear-gradient(180deg,transparent 0%,transparent 25%,color-mix(in srgb,var(--surface) 75%,transparent) 68%,var(--surface) 100%),var(--photo) center 25%/cover no-repeat,var(--surface)} /* show more of the top of the photo (faces) */
 .trip.has-photo strong,.trip.has-photo .muted,.trip.has-photo .code{text-shadow:0 0 10px var(--surface),0 0 2px var(--surface)}
 .confetti{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:200}
+/* Pay back card: compact rows (from → to · amount · ✓) */
+.payback{gap:10px}
+.pay-list{display:flex;flex-direction:column;gap:6px}
+.payback .pay{grid-template-columns:1fr auto auto;gap:12px;padding:8px 8px 8px 14px;border-radius:12px;border:1px solid var(--line);background:transparent}
+.payback .pay.mine{border-color:transparent;background:var(--accent-soft)}
+.pay-who{min-width:0;font-size:15px}
+.pay-who .arrow{color:var(--muted);font-weight:400}
+.payback .pay .num{font-size:15px;font-weight:600}
+.pay-ok{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--accent-text);background:var(--surface);color:var(--accent-text)}
+.payback .pay.mine .pay-ok{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.pay-ok:active{transform:scale(.92)}
+.pay-hint{margin:0}
+@media (max-width:480px){.payback .pay{grid-template-columns:1fr auto auto}.payback .pay button{grid-column:auto}}
