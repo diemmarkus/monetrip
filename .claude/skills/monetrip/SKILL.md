@@ -60,8 +60,9 @@ Money inside the app is integer **cents** in the trip currency: `Math.round(amou
   not-joined member claims that spot.
 - **Creator** (`createdBy`) can edit everything: rename, photo, any expense, remove people (only people no expense
   involves), delete the trip. Others edit and delete only expenses they added. Only trip deletion is enforced by the rules.
-- **Settle up** stores a plan; **Mark paid** writes a `kind: "payment"` expense and drops that transfer;
-  the rest of the plan stays valid. Plan shows a "stale" notice when expenses change afterwards.
+- **Settle up** opens the Pay back plan (`settlement` only marks it open); the transfers are always recomputed
+  live from current balances, so the plan follows every change. **Mark paid** (✓) writes a `kind: "payment"`
+  expense (confetti); when nothing is left the plan closes. While open, the Settle up button closes it.
 - **Expense sheet** is a bottom sheet opened by the floating +; Add/Save sits in the pinned header.
   Swipe left = delete (with Undo), swipe right = edit (own expenses; the creator: any).
 - Filters on the expense list (search, person → their share, all/expenses/payments) are per device (`ui` state).

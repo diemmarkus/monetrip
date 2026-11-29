@@ -3,11 +3,11 @@ import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signI
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, query, where, onSnapshot, getDoc, setDoc as fsSet, updateDoc as fsUpdate, deleteDoc as fsDelete, arrayUnion, arrayRemove, deleteField, FieldPath }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js?v=159";
-import { settle, balances } from "./settle.js?v=159";
-import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=159";
-import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=159";
-import { legalDoc } from "./legal.js?v=159";
+import { firebaseConfig } from "./firebase-config.js?v=160";
+import { settle, balances } from "./settle.js?v=160";
+import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=160";
+import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=160";
+import { legalDoc } from "./legal.js?v=160";
 
 const CURRENCIES = ["EUR","USD","GBP","CHF","CZK","HUF","PLN","TRY","SEK","NOK","DKK","JPY","CAD","AUD","THB"];
 const $ = (s, r = document) => r.querySelector(s);
@@ -288,18 +288,16 @@ function confetti(fromEl, big = false) {
 }
 async function markPaid(t, x, btn) {
   btn.disabled = true;
-  confetti(btn, t.settlement.transfers.length === 1); // the last transfer gets the big burst
   const id = rid(), now = Date.now();
-  const payment = { kind: "payment", desc: "Payment", amount: x.amount / 100, currency: t.settlement.currency || t.currency, rate: 1,
+  const payment = { kind: "payment", desc: "Payment", amount: x.amount / 100, currency: t.currency, rate: 1,
     paidBy: x.from, split: [x.to], at: now, date: isoDay(now), by: myMemberId(t) };
+  // The plan is live; if nothing is left to pay after this one, everything is settled: big confetti, plan closes.
+  const left = settle(balances(t.members, [...cur.expenses, payment]).bal).length;
+  confetti(btn, !left);
   try {
     ui.justAdded = { id, t0: now };
     await setDoc(doc(db, "trips", t.id, "expenses", id), payment);
-    // The rest of the plan still settles the remaining balances exactly, so just drop this transfer.
-    const before = t.settlement;
-    const rest = before.transfers.filter(y => !(y.from === x.from && y.to === x.to));
-    const count = cur.expenses.filter(e => e.id !== id).length + 1;
-    await updateDoc(doc(db, "trips", t.id), { settlement: rest.length ? { ...before, transfers: rest, at: Date.now(), count } : null, paid: {} });
+    if (!left) await updateDoc(doc(db, "trips", t.id), { settlement: null, paid: {} });
     // No toast: the confetti is the confirmation. A payment can still be swiped away in the expense list.
   } catch { btn.disabled = false; toast(tr("pay.failed")); }
 }
@@ -880,9 +878,9 @@ function tripView() {
   if (!mine) { out.push(whoPicker()); return out; }
 
   /* settlement */
-  // A plan made before the latest expense changes is outdated: don't show it (Settle up makes a fresh one).
-  const stale = !!t.settlement && (cur.expenses.some(e => (e.changed || e.at || 0) > t.settlement.at) || t.settlement.count !== cur.expenses.length);
-  const s = stale ? null : t.settlement;
+  // An open Pay back plan is live: always worked out from the current balances, so it follows every
+  // added, edited, deleted or paid expense (t.settlement only records that the plan is open).
+  const s = t.settlement ? { ...t.settlement, currency: ccy, transfers: settle(bal) } : null;
   if (s) {
     // Compact plan: one line per transfer (from → to, amount, round ✓ to mark it paid); yours first and highlighted.
     const minePay = s.transfers.filter(x => x.from === mine || x.to === mine), others = s.transfers.filter(x => !(x.from === mine || x.to === mine));
