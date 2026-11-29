@@ -3,11 +3,11 @@ import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signI
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, query, where, onSnapshot, getDoc, setDoc as fsSet, updateDoc as fsUpdate, deleteDoc as fsDelete, arrayUnion, arrayRemove, deleteField, FieldPath }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js?v=149";
-import { settle, balances } from "./settle.js?v=149";
-import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=149";
-import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=149";
-import { legalDoc } from "./legal.js?v=149";
+import { firebaseConfig } from "./firebase-config.js?v=151";
+import { settle, balances } from "./settle.js?v=151";
+import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=151";
+import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=151";
+import { legalDoc } from "./legal.js?v=151";
 
 const CURRENCIES = ["EUR","USD","GBP","CHF","CZK","HUF","PLN","TRY","SEK","NOK","DKK","JPY","CAD","AUD","THB"];
 const $ = (s, r = document) => r.querySelector(s);
@@ -580,6 +580,11 @@ async function removeTripPhoto(t) {
   try { await updateDoc(doc(db, "trips", t.id), { photo: deleteField() }); ui.renaming = null; render(); }
   catch { toast(tr("photo.failed")); }
 }
+// Trip list for the start-up copy: photos included while they add up to under ~1 MB (localStorage is small).
+function snapTrips() {
+  let budget = 1e6;
+  return trips.map(({ photo, ...rest }) => photo && (budget -= photo.length) > 0 ? { ...rest, photo } : rest);
+}
 function saveSnapshot() {
   if (booting || !me) return;
   clearTimeout(snapTimer);
@@ -587,7 +592,7 @@ function saveSnapshot() {
     try {
       const withTrip = cur.id && cur.trip;
       localStorage.setItem(SNAP_KEY, JSON.stringify({ uid: me.uid, name: me.displayName || "", photo: googlePhoto(), email: me.email || "", anon: !!me.isAnonymous,
-        trips: trips.map(({ photo, ...rest }) => rest), tripId: withTrip ? cur.id : null, trip: withTrip ? cur.trip : null, expenses: withTrip ? cur.expenses : [], expCache }));
+        trips: snapTrips(), tripId: withTrip ? cur.id : null, trip: withTrip ? cur.trip : null, expenses: withTrip ? cur.expenses : [], expCache }));
     } catch {}
   }, 500);
 }
@@ -731,7 +736,8 @@ function homeView() {
       } }, ICONS.archive + (ui.showArchived || !unseen ? "" : `<b>${unseen}</b>`)) : null;
   const list = shown.length ? h("div", { class: "trips" }, shown.map(t => {
       const n = Object.keys(t.members || {}).length;
-      const fg = h("button", { class: "trip", onclick: () => openTrip(t.id) },
+      // Trips with a photo show it as the card background, fading into the card like the trip header.
+      const fg = h("button", { class: "trip" + (t.photo ? " has-photo" : ""), style: t.photo ? `--photo:url("${t.photo}")` : null, onclick: () => openTrip(t.id) },
         h("span", {}, h("strong", { text: t.name }), h("br"), h("span", { class: "muted", text: `${tr("people", { n })} · ${t.localCurrency && t.localCurrency !== t.currency ? t.localCurrency + " → " : ""}${t.currency}${t.settlement ? tr("home.settled") : ""}` })),
         h("span", { class: "code", text: t.code }));
       // Swipe left to archive (or, in the archive, to restore).

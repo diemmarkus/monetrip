@@ -499,3 +499,7 @@ html.booting #app .trip-swipe{pointer-events:auto} /* trip rows open during sign
 .codebox input::placeholder{font-family:var(--body);letter-spacing:0;text-transform:none;font-size:15px}
 .codebox button{flex:none;width:52px;border:none;border-radius:0;display:grid;place-items:center;background:var(--surface);color:var(--muted)}
 .codebox button.ready{background:var(--accent);color:var(--accent-ink)}
+/* Trip list: photo as card background, fading into the card at the bottom */
+.trip.has-photo{min-height:132px;align-items:flex-end;padding-top:56px;
+  background:linear-gradient(180deg,transparent 0%,transparent 25%,color-mix(in srgb,var(--surface) 75%,transparent) 68%,var(--surface) 100%),var(--photo) center/cover no-repeat,var(--surface)}
+.trip.has-photo strong,.trip.has-photo .muted,.trip.has-photo .code{text-shadow:0 0 10px var(--surface),0 0 2px var(--surface)}

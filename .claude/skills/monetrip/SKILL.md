@@ -42,7 +42,7 @@ currency, press **Settle up** to get the payback plan with the fewest transfers.
 - `archivedBy: [uid]` — who has archived (hidden) the trip for themselves; swipe ← on the home list,
   archive button next to "Your trips" shows and restores them.
 - `photo?` — optional header photo as a JPEG data URL (≤ ~250 KB, shrunk on the phone). Kept in the trip doc
-  on purpose: Firebase Storage would need the paid Blaze plan. Stripped from the trip list in the start-up snapshot.
+  on purpose: Firebase Storage would need the paid Blaze plan. Shown on the trip card and in the trip list; the start-up snapshot keeps photos up to ~1 MB in total.
 
 `trips/{tripId}/expenses/{id}`
 - `desc, amount, currency, rate (to trip currency), paidBy (memberId), split [memberIds], date "YYYY-MM-DD", at, by, icon?, changed?`
