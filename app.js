@@ -3,11 +3,11 @@ import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signI
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, query, where, onSnapshot, getDoc, setDoc as fsSet, updateDoc as fsUpdate, deleteDoc as fsDelete, arrayUnion, deleteField, FieldPath }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js?v=131";
-import { settle, balances } from "./settle.js?v=131";
-import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=131";
-import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=131";
-import { legalDoc } from "./legal.js?v=131";
+import { firebaseConfig } from "./firebase-config.js?v=132";
+import { settle, balances } from "./settle.js?v=132";
+import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=132";
+import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=132";
+import { legalDoc } from "./legal.js?v=132";
 
 const CURRENCIES = ["EUR","USD","GBP","CHF","CZK","HUF","PLN","TRY","SEK","NOK","DKK","JPY","CAD","AUD","THB"];
 const $ = (s, r = document) => r.querySelector(s);
@@ -431,7 +431,8 @@ function applyTheme(v) {
   const root = document.documentElement;
   if (v === "light" || v === "dark") root.dataset.theme = v; else delete root.dataset.theme;
   const bg = getComputedStyle(document.body).backgroundColor;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", bg || "#34e5eb");
+  // Browser bars follow the page background (both media-specific tags, so the chosen theme wins).
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute("content", bg || "#0f1715"));
 }
 function setTheme(v) { try { v === "system" ? localStorage.removeItem("mt-theme") : localStorage.setItem("mt-theme", v); } catch {} applyTheme(v); }
 function themePicker() {
