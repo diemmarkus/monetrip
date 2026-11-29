@@ -430,3 +430,9 @@ html.booting #app button:not(.trip):not(.back):not(.fab):not(#sheet *),html.boot
 .install-card img{border-radius:10px;flex:none}
 .install-card .grow{flex:1;min-width:0;line-height:1.35}
 .install-card .x{padding:6px 10px;min-height:0;color:var(--muted)}
+/* Balances when every bar would be the same: who owes whom + one "who paid" bar */
+.bal-flat{display:flex;flex-direction:column;gap:14px}
+.bal-head{margin:0;font:700 20px/1.25 var(--display);color:var(--ink);text-wrap:balance}
+.stack{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px;background:var(--line)}
+.stack i{display:block;min-width:4px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px}

@@ -84,6 +84,7 @@ const DICT = {
     "bal.alreadyEven": "Everyone is already even", "bal.saveFailed": "Couldn't save the plan. Try again.",
     "bal.settle": "Settle up", "bal.settleAgain": "Settle up again",
     "bal.paidShare": "paid {paid} · share {share}",
+    "bal.owes": "{from} owes {to} {amount}", "bal.youOwe": "You owe {to} {amount}", "bal.owesYou": "{from} owes you {amount}", "bal.even": "You're even", "bal.whoPaid": "Who paid",
 
     "x.noRate": "No automatic rate right now. Enter the rate your bank used.",
     "x.rate": "Exchange rate", "x.chooseIcon": "Choose an icon", "x.icons": "Icons",
@@ -221,6 +222,7 @@ const DICT = {
     "bal.alreadyEven": "Alle sind schon quitt", "bal.saveFailed": "Die Abrechnung konnte nicht gespeichert werden. Bitte nochmal versuchen.",
     "bal.settle": "Abrechnen", "bal.settleAgain": "Neu abrechnen",
     "bal.paidShare": "bezahlt {paid} · Anteil {share}",
+    "bal.owes": "{from} schuldet {to} {amount}", "bal.youOwe": "Du schuldest {to} {amount}", "bal.owesYou": "{from} schuldet dir {amount}", "bal.even": "Ihr seid quitt", "bal.whoPaid": "Wer hat bezahlt",
 
     "x.noRate": "Gerade kein automatischer Kurs verfügbar. Trag den Kurs deiner Bank ein.",
     "x.rate": "Wechselkurs", "x.chooseIcon": "Symbol wählen", "x.icons": "Symbole",

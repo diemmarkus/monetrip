@@ -122,3 +122,5 @@ Real Firebase, Google sign-in and phone keyboards can't be tested this way — s
 - Icons over text buttons where obvious (copy/share), platform conventions (swipe left = delete).
 - Colors: highlight `#34e5eb` (dark text on it), negative/owe `#ed9726`, errors keep their own red.
 - Keep the sheet header layout: ✕ · title · Add.
+- Balances card: per-person bars only when balances differ; when they would all be equal (always with two
+  travellers) it shows "You owe Papa €X" plus one stacked "Who paid" bar instead.

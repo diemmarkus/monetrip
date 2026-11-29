@@ -3,11 +3,11 @@ import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signI
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, query, where, onSnapshot, getDoc, setDoc as fsSet, updateDoc as fsUpdate, deleteDoc as fsDelete, arrayUnion, deleteField, FieldPath }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js?v=121";
-import { settle, balances } from "./settle.js?v=121";
-import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=121";
-import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=121";
-import { legalDoc } from "./legal.js?v=121";
+import { firebaseConfig } from "./firebase-config.js?v=122";
+import { settle, balances } from "./settle.js?v=122";
+import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=122";
+import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=122";
+import { legalDoc } from "./legal.js?v=122";
 
 const CURRENCIES = ["EUR","USD","GBP","CHF","CZK","HUF","PLN","TRY","SEK","NOK","DKK","JPY","CAD","AUD","THB"];
 const $ = (s, r = document) => r.querySelector(s);
@@ -777,6 +777,41 @@ function tripView() {
 
   /* balances */
   const maxAbs = Math.max(1, ...ids.map(id => Math.abs(bal[id])));
+  // Per-person bars only say something when balances differ. With two travellers (or whenever every
+  // non-zero balance is the same size) they'd all be full, so show who owes whom and one "who paid" bar instead.
+  const byNameBal = [...ids].sort((a, b) => memberName(t, a).localeCompare(memberName(t, b), locale(), { sensitivity: "base" }));
+  const nonZero = ids.map(id => Math.abs(bal[id])).filter(v => v > 0);
+  const uniform = ids.length >= 2 && nonZero.every(v => v === nonZero[0]);
+  const SEG = ["var(--accent)", "var(--accent-text)", "var(--muted)", "var(--line)"];
+  const segColor = id => SEG[byNameBal.indexOf(id) % SEG.length];
+  const totalPaid = ids.reduce((sum, id) => sum + paid[id], 0);
+  const balanceBody = () => {
+    const rows = h("div", { class: "list" }, byNameBal.map(id => {
+      const b = bal[id];
+      return h("div", { class: "li" + (uniform ? " flat" : "") },
+        h("span", {}, uniform && totalPaid ? h("i", { class: "dot", style: `background:${segColor(id)}` }) : null, h("b", { text: memberName(t, id) }), id === mine ? h("span", { class: "muted", text: tr("youSuffix") }) : null),
+        h("span", { class: "num " + (b > 0 ? "pos" : b < 0 ? "neg" : "muted"), text: (b > 0 ? "+" : "") + money(b, ccy) }),
+        h("span", { class: "sub", text: tr("bal.paidShare", { paid: money(paid[id], ccy), share: money(share[id], ccy) }) }),
+        uniform ? null : h("div", { class: "bar" }, h("i", { style: `width:${Math.abs(b) / maxAbs * 100}%;background:var(${b >= 0 ? "--bar-pos" : "--bar-neg"})` })));
+    }));
+    if (!uniform) return rows;
+    const debtors = ids.filter(id => bal[id] < 0), creditors = ids.filter(id => bal[id] > 0);
+    let headline = null;
+    if (!nonZero.length) headline = tr("bal.even");
+    else if (debtors.length === 1 && creditors.length === 1) {
+      const from = debtors[0], to = creditors[0], amount = money(-bal[from], ccy);
+      headline = from === mine ? tr("bal.youOwe", { to: memberName(t, to), amount })
+        : to === mine ? tr("bal.owesYou", { from: memberName(t, from), amount })
+        : tr("bal.owes", { from: memberName(t, from), to: memberName(t, to), amount });
+    }
+    return h("div", { class: "bal-flat" },
+      headline ? h("p", { class: "bal-head", text: headline }) : null,
+      totalPaid ? h("div", {},
+        h("h3", { text: tr("bal.whoPaid"), style: "margin-bottom:6px" }),
+        h("div", { class: "stack", role: "img", "aria-label": byNameBal.map(id => `${memberName(t, id)} ${money(paid[id], ccy)}`).join(", ") },
+          byNameBal.filter(id => paid[id] > 0).map(id => h("i", { style: `flex-grow:${paid[id]};background:${segColor(id)}` })))) : null,
+      rows);
+  };
   out.push(h("div", { class: "panel needs-exp" },
     h("div", { class: "top" }, tr("bal.title") ? h("h2", { text: tr("bal.title") }) : null,
       h("button", { class: "primary", disabled: !cur.expenses.length, onclick: async ev => {
@@ -784,14 +819,7 @@ function tripView() {
         try { await updateDoc(doc(db, "trips", t.id), { settlement: { at: Date.now(), by: mine, currency: ccy, count: cur.expenses.length, transfers }, paid: {} }); }
         catch { toast(tr("bal.saveFailed")); ev.target.disabled = false; }
       } }, s ? tr("bal.settleAgain") : tr("bal.settle"))),
-    h("div", { class: "list" }, [...ids].sort((a, b) => memberName(t, a).localeCompare(memberName(t, b), locale(), { sensitivity: "base" })).map(id => {
-      const b = bal[id];
-      return h("div", { class: "li" },
-        h("span", {}, h("b", { text: memberName(t, id) }), id === mine ? h("span", { class: "muted", text: tr("youSuffix") }) : null),
-        h("span", { class: "num " + (b > 0 ? "pos" : b < 0 ? "neg" : "muted"), text: (b > 0 ? "+" : "") + money(b, ccy) }),
-        h("span", { class: "sub", text: tr("bal.paidShare", { paid: money(paid[id], ccy), share: money(share[id], ccy) }) }),
-        h("div", { class: "bar" }, h("i", { style: `width:${Math.abs(b) / maxAbs * 100}%;background:var(${b >= 0 ? "--bar-pos" : "--bar-neg"})` })));
-    }))));
+    balanceBody()));
 
   /* add expense */
   const xerr = h("p", { class: "err", hidden: true });
