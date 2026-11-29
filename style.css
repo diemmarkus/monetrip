@@ -436,3 +436,7 @@ html.booting #app button:not(.trip):not(.back):not(.fab):not(#sheet *),html.boot
 .stack{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px;background:var(--line)}
 .stack i{display:block;min-width:4px}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px}
+/* Trip card: tighter, currencies right-aligned (on the same line when it fits) */
+.ticket{padding:16px 18px;row-gap:4px}
+.ticket .meta{gap:4px 16px;padding-top:8px;margin-top:4px}
+.ticket .meta .cur{margin-left:auto;text-align:right}

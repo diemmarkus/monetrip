@@ -3,11 +3,11 @@ import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signI
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, query, where, onSnapshot, getDoc, setDoc as fsSet, updateDoc as fsUpdate, deleteDoc as fsDelete, arrayUnion, deleteField, FieldPath }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js?v=124";
-import { settle, balances } from "./settle.js?v=124";
-import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=124";
-import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=124";
-import { legalDoc } from "./legal.js?v=124";
+import { firebaseConfig } from "./firebase-config.js?v=125";
+import { settle, balances } from "./settle.js?v=125";
+import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=125";
+import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=125";
+import { legalDoc } from "./legal.js?v=125";
 
 const CURRENCIES = ["EUR","USD","GBP","CHF","CZK","HUF","PLN","TRY","SEK","NOK","DKK","JPY","CAD","AUD","THB"];
 const $ = (s, r = document) => r.querySelector(s);
@@ -718,7 +718,7 @@ function tripView() {
   out.push(h("div", { class: "ticket" },
     h("div", { style: "min-width:0" }, h("div", { class: "lbl", text: tr("trip.label") }), titleBlock),
     h("div", { style: "text-align:right" }, h("div", { class: "lbl", text: tr("tripCode") }), h("div", { class: "ref", text: t.code })),
-    h("div", { class: "meta", style: waiting ? "visibility:hidden" : null }, h("span", {}, tr("trip.total"), h("b", { class: "num", text: money(total, ccy) })), h("span", {}, tr("people", { n: ids.length })), h("span", {}, tr("expenses", { n: spends.length })), h("span", {}, (t.localCurrency && t.localCurrency !== ccy ? tr("trip.payingIn", { c: t.localCurrency }) : "") + tr("trip.settlesIn", { c: ccy })))));
+    h("div", { class: "meta", style: waiting ? "visibility:hidden" : null }, h("span", {}, tr("trip.total"), h("b", { class: "num", text: money(total, ccy) })), h("span", {}, tr("people", { n: ids.length })), h("span", {}, tr("expenses", { n: spends.length })), h("span", { class: "cur" }, (t.localCurrency && t.localCurrency !== ccy ? tr("trip.payingIn", { c: t.localCurrency }) : "") + tr("trip.settlesIn", { c: ccy })))));
 
   if (!mine && guestName && !cur.autoJoined) {
     cur.autoJoined = true; const n = guestName;
