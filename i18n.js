@@ -117,8 +117,8 @@ const DICT = {
     "list.swipeBoth": "Swipe ← to delete · → to edit yours", "list.swipeDel": "Swipe ← to delete",
     "list.ariaEdit": "Press E to edit, ", "list.ariaDel": "Delete key to delete.",
     "list.paymentSub": "Payment from settle up",
-    "list.paidSplit": { one: "{name} paid · just for one", other: "{name} paid · split {n} ways" },
-    "list.paidAll": "{name} paid", // split with everyone: the usual case, so no split info
+    "list.paidSplit": { one: "{name} · just for one", other: "{name} · split {n} ways" },
+    "list.paidAll": "{name}", // split with everyone: the usual case, so no split info
     "list.converted": " · {amount}",
     "list.delete": "Delete", "list.edit": "Edit",
     "x.deleted": "Expense deleted", "x.restored": "Expense restored", "x.restoreFailed": "Couldn't restore it.",
