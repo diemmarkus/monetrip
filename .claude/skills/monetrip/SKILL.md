@@ -39,6 +39,8 @@ currency, press **Settle up** to get the payback plan with the fewest transfers.
 - `memberUids: [uid]` — who may read the trip (rules check this)
 - `settlement: { at, by, currency, count, transfers: [{ from, to, amount (cents) }] } | null`
 - `iconMemory: { normalisedDesc: emoji }` — remembered icon overrides per trip
+- `archivedBy: [uid]` — who has archived (hidden) the trip for themselves; swipe ← on the home list,
+  archive button next to "Your trips" shows and restores them.
 - `photo?` — optional header photo as a JPEG data URL (≤ ~250 KB, shrunk on the phone). Kept in the trip doc
   on purpose: Firebase Storage would need the paid Blaze plan. Stripped from the trip list in the start-up snapshot.
 

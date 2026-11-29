@@ -26,9 +26,18 @@ export const onSnapshot = (ref, a, b) => { const cb = typeof a === "function" ? 
 };
 export const getDoc = async ref => snapDoc(ref.path);
 export const setDoc = async (ref, d) => { store.set(ref.path, d); fire(); await new Promise(r => setTimeout(r, 300)); };
-export const updateDoc = async (ref, d) => { store.set(ref.path, { ...store.get(ref.path), ...d }); fire(); };
+export const updateDoc = async (ref, d) => {
+  const cur = { ...store.get(ref.path) };
+  for (const [k, v] of Object.entries(d)) {
+    if (v && v.__op === "union") cur[k] = [...new Set([...(cur[k] || []), ...v.a])];
+    else if (v && v.__op === "remove") cur[k] = (cur[k] || []).filter(x => !v.a.includes(x));
+    else cur[k] = v;
+  }
+  store.set(ref.path, cur); fire();
+};
 export const deleteDoc = async ref => { store.delete(ref.path); fire(); };
-export const arrayUnion = (...a) => a;
+export const arrayUnion = (...a) => ({ __op: "union", a });
+export const arrayRemove = (...a) => ({ __op: "remove", a });
 window.__store = store; // tests can read and change the fake database
 export const deleteField = () => undefined;
 export class FieldPath { constructor(...a) { this.a = a; } }

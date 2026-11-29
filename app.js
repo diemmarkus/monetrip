@@ -1,13 +1,13 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, signInAnonymously, updateProfile, linkWithPopup }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, query, where, onSnapshot, getDoc, setDoc as fsSet, updateDoc as fsUpdate, deleteDoc as fsDelete, arrayUnion, deleteField, FieldPath }
+import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, query, where, onSnapshot, getDoc, setDoc as fsSet, updateDoc as fsUpdate, deleteDoc as fsDelete, arrayUnion, arrayRemove, deleteField, FieldPath }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js?v=143";
-import { settle, balances } from "./settle.js?v=143";
-import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=143";
-import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=143";
-import { legalDoc } from "./legal.js?v=143";
+import { firebaseConfig } from "./firebase-config.js?v=146";
+import { settle, balances } from "./settle.js?v=146";
+import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=146";
+import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=146";
+import { legalDoc } from "./legal.js?v=146";
 
 const CURRENCIES = ["EUR","USD","GBP","CHF","CZK","HUF","PLN","TRY","SEK","NOK","DKK","JPY","CAD","AUD","THB"];
 const $ = (s, r = document) => r.querySelector(s);
@@ -278,6 +278,14 @@ async function deleteExpense(t, e) {
     toast(tr("x.deleted"), { label: tr("undo"), run: () => setDoc(doc(db, "trips", t.id, "expenses", id), data).then(() => toast(tr("x.restored"))).catch(() => toast(tr("x.restoreFailed"))) });
   } catch { toast(tr("x.deleteFailed")); render(); }
 }
+/* ---------- archive (per person, stored in the trip as archivedBy: [uid]) ---------- */
+const isArchived = t => (t.archivedBy || []).includes(me?.uid);
+async function setArchived(t, on) {
+  try {
+    await updateDoc(doc(db, "trips", t.id), { archivedBy: on ? arrayUnion(me.uid) : arrayRemove(me.uid) });
+    toast(tr(on ? "arch.done" : "arch.restored", { name: t.name }), { label: tr("undo"), run: () => setArchived(t, !on) });
+  } catch { toast(tr("arch.failed")); render(); }
+}
 function attachSwipe(row, fg, { left, right }) {
   let x0 = 0, y0 = 0, dx = 0, lock = null, pid = null;
   const reset = () => { fg.style.transform = ""; row.dataset.dir = ""; };
@@ -301,6 +309,9 @@ function attachSwipe(row, fg, { left, right }) {
   const end = e => {
     if (e.pointerId !== pid) return; pid = null; fg.classList.remove("dragging");
     if (lock === "x") {
+      // A swipe is not a tap: swallow the click that follows (trip rows open on click).
+      row.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); }, { capture: true, once: true });
+      setTimeout(() => row.dispatchEvent(new Event("click")), 0);
       const th = Math.min(110, row.offsetWidth * 0.33);
       row.classList.remove("armed");
       if (dx <= -th && left) { fg.style.transform = `translateX(${-row.offsetWidth}px)`; row.classList.add("leaving"); setTimeout(left, 160); }
@@ -534,6 +545,7 @@ const ICONS = {
   check: ICON('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
   x: ICON('<path d="M6 6l12 12M18 6L6 18"/>'),
   camera: ICON('<path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.5" r="3.5"/>'),
+  archive: ICON('<rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V9M10 13h4"/>'),
   trash: ICON('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1.5 1.5 0 0 0 1.5 1.4h7A1.5 1.5 0 0 0 17 19l1-12M9 7V4.5h6V7"/>'),
 };
 function svgBtn(attrs, svg) { const b = h("button", attrs); b.innerHTML = svg; return b; }
@@ -699,18 +711,31 @@ function homeView() {
     h("div", { class: "row" },
       h("label", { class: "grow" }, tr("tripCode"), h("input", { id: "jcode", name: "jcode", placeholder: tr("codePh"), maxlength: 6, required: true, autocapitalize: "characters", style: "font-family:var(--mono);letter-spacing:.2em;text-transform:uppercase" })),
       h("button", { type: "submit" }, tr("joinTrip"))), jerr);
-  const list = trips.length ? h("div", { class: "trips" }, trips.map(t => {
+  // Archived trips are hidden from this person's list; the archive button shows them instead.
+  const archivedTrips = trips.filter(isArchived);
+  if (ui.showArchived && !archivedTrips.length) ui.showArchived = false;
+  const shown = ui.showArchived ? archivedTrips : trips.filter(t => !isArchived(t));
+  const archBtn = archivedTrips.length ? svgBtn({ type: "button", class: "arch-btn" + (ui.showArchived ? " on" : ""), "aria-pressed": String(!!ui.showArchived),
+      title: ui.showArchived ? tr("arch.hide") : tr("arch.show"), "aria-label": ui.showArchived ? tr("arch.hide") : tr("arch.show"),
+      onclick: () => { ui.showArchived = !ui.showArchived; render(); } }, ICONS.archive + (ui.showArchived ? "" : `<b>${archivedTrips.length}</b>`)) : null;
+  const list = shown.length ? h("div", { class: "trips" }, shown.map(t => {
       const n = Object.keys(t.members || {}).length;
-      return h("button", { class: "trip", onclick: () => openTrip(t.id) },
+      const fg = h("button", { class: "trip", onclick: () => openTrip(t.id) },
         h("span", {}, h("strong", { text: t.name }), h("br"), h("span", { class: "muted", text: `${tr("people", { n })} · ${t.localCurrency && t.localCurrency !== t.currency ? t.localCurrency + " → " : ""}${t.currency}${t.settlement ? tr("home.settled") : ""}` })),
         h("span", { class: "code", text: t.code }));
+      // Swipe left to archive (or, in the archive, to restore).
+      const row = h("div", { class: "swipe trip-swipe" }, h("div", { class: "sw-bg sw-del sw-arch", "aria-hidden": "true" }, ui.showArchived ? tr("arch.restore") : tr("arch.archive")), fg);
+      attachSwipe(row, fg, { left: () => setArchived(t, !ui.showArchived), right: null });
+      return row;
     }))
-    : h("div", { class: "empty", text: tripsLoaded ? tr("home.empty") : tr("loading") });
+    : h("div", { class: "empty", text: !tripsLoaded ? tr("loading") : archivedTrips.length ? tr("arch.allArchived") : tr("home.empty") });
   const guestNote = h("div", { class: "panel" },
     h("h2", { text: tr("signin.startOwn") }),
     h("p", { class: "muted", text: tr("home.guestNote") }),
     h("button", { class: "primary", style: "align-self:flex-start", onclick: saveWithGoogle }, tr("auth.saveWithGoogle")));
-  return [brand(), installCard(), h("h1", { text: tr("home.yourTrips") }), list, me.isAnonymous ? guestNote : createForm, joinForm];
+  return [brand(), installCard(), h("div", { class: "home-head" }, h("h1", { text: ui.showArchived ? tr("arch.title") : tr("home.yourTrips") }), archBtn),
+    ui.showArchived ? h("p", { class: "muted small", text: tr("arch.hint") }) : null, list,
+    ...(ui.showArchived ? [] : [me.isAnonymous ? guestNote : createForm, joinForm])];
 }
 
 // Typing in the search box must not replace the box itself: a fresh input mid-word breaks the

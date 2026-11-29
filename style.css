@@ -482,3 +482,13 @@ html.booting #app button:not(.trip):not(.back):not(.fab):not(#sheet *),html.boot
 .ticket.has-photo .rn-x,.ticket.has-photo .rn-photo-btn{color:var(--ink);background:color-mix(in srgb,var(--surface) 55%,transparent)}
 .hero .ticket.has-photo + .hero-bal{padding-top:8px}
 .rename input{flex:1 1 0}
+/* Archive */
+.home-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.arch-btn{position:relative;display:grid;place-items:center;width:42px;height:42px;min-height:42px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.arch-btn.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.arch-btn b{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--accent-text);color:var(--surface);font:700 11px/18px var(--body)}
+.trip-swipe{border-top:none;border-radius:10px}
+.trip-swipe .trip{position:relative;z-index:1;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.sw-arch{background:var(--accent-text);color:var(--surface)}
+@media (prefers-reduced-motion:no-preference){.trip-swipe .trip{transition:transform .2s ease}.trip-swipe .trip.dragging{transition:none}}
+html.booting #app .trip-swipe{pointer-events:auto} /* trip rows open during sign-in, like before */
