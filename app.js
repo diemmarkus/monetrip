@@ -3,11 +3,11 @@ import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signI
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, query, where, onSnapshot, getDoc, setDoc as fsSet, updateDoc as fsUpdate, deleteDoc as fsDelete, arrayUnion, deleteField, FieldPath }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js?v=127";
-import { settle, balances } from "./settle.js?v=127";
-import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=127";
-import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=127";
-import { legalDoc } from "./legal.js?v=127";
+import { firebaseConfig } from "./firebase-config.js?v=128";
+import { settle, balances } from "./settle.js?v=128";
+import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=128";
+import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=128";
+import { legalDoc } from "./legal.js?v=128";
 
 const CURRENCIES = ["EUR","USD","GBP","CHF","CZK","HUF","PLN","TRY","SEK","NOK","DKK","JPY","CAD","AUD","THB"];
 const $ = (s, r = document) => r.querySelector(s);
@@ -1048,7 +1048,7 @@ function tripView() {
         h("span", { class: "xi", "aria-hidden": "true", text: isPay ? "💸" : iconFor(t, e) }),
         h("b", { text: isPay ? `${memberName(t, e.paidBy)} → ${memberName(t, e.split[0])}` : e.desc }),
         h("span", { class: "act" }, h("span", { class: "num", text: fmt(e.amount, e.currency) })),
-        h("span", { class: "sub", text: isPay ? tr("list.paymentSub") : tr("list.paidSplit", { name: memberName(t, e.paidBy), n: e.split.length }) + (e.currency !== ccy ? tr("list.converted", { amount: money(base, ccy), rate: (e.rate || 1).toLocaleString(locale(), { maximumFractionDigits: 6 }) }) : "") }));
+        h("span", { class: "sub", text: isPay ? tr("list.paymentSub") : (ids.every(id => e.split.includes(id)) ? tr("list.paidAll", { name: memberName(t, e.paidBy) }) : tr("list.paidSplit", { name: memberName(t, e.paidBy), n: e.split.length })) + (e.currency !== ccy ? tr("list.converted", { amount: money(base, ccy), rate: (e.rate || 1).toLocaleString(locale(), { maximumFractionDigits: 6 }) }) : "") }));
       // A just-added expense folds into the list. Live updates can redraw the list mid-animation,
       // so resume it where it was with a negative delay instead of restarting.
       const ja = ui.justAdded, age = ja && ja.id === e.id ? Date.now() - ja.t0 : Infinity;

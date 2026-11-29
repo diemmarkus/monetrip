@@ -118,6 +118,7 @@ const DICT = {
     "list.ariaEdit": "Press E to edit, ", "list.ariaDel": "Delete key to delete.",
     "list.paymentSub": "Payment from settle up",
     "list.paidSplit": { one: "{name} paid · just for one", other: "{name} paid · split {n} ways" },
+    "list.paidAll": "{name} paid", // split with everyone: the usual case, so no split info
     "list.converted": " · {amount}",
     "list.delete": "Delete", "list.edit": "Edit",
     "x.deleted": "Expense deleted", "x.restored": "Expense restored", "x.restoreFailed": "Couldn't restore it.",
@@ -256,6 +257,7 @@ const DICT = {
     "list.ariaEdit": "E zum Bearbeiten, ", "list.ariaDel": "Entf zum Löschen.",
     "list.paymentSub": "Rückzahlung",
     "list.paidSplit": { one: "{name} · für eine Person", other: "{name} · für {n} Personen" },
+    "list.paidAll": "{name}",
     "list.converted": " · {amount}",
     "list.delete": "Löschen", "list.edit": "Bearbeiten",
     "x.deleted": "Ausgabe gelöscht", "x.restored": "Wiederhergestellt", "x.restoreFailed": "Wiederherstellen hat nicht geklappt.",
