@@ -458,3 +458,14 @@ html.booting #app button:not(.trip):not(.back):not(.fab):not(#sheet *),html.boot
 .invite-code{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
 .invite-code b{font-size:15px;letter-spacing:.15em;color:var(--ink);text-transform:none;margin-left:4px}
 .hero .ticket{padding-top:14px}
+/* Ticket perforation */
+.hero{overflow:visible;position:relative}
+.hero .ticket{border-radius:14px 14px 0 0}
+.hero .ticket .meta{border-top:none;padding-top:2px;margin-top:0}
+.hero-bal{border-top:none;border-radius:0 0 14px 14px;padding-top:16px}
+.perf{position:relative;height:0;margin:0 14px}
+.perf::before{content:"";position:absolute;left:0;right:0;top:-2px;height:4px;
+  background:radial-gradient(circle,var(--muted) 1.6px,transparent 1.9px) 0 0/10px 4px repeat-x;opacity:.55}
+.perf::after{content:"";position:absolute;left:-15px;right:-15px;top:-12px;height:24px;
+  background:radial-gradient(circle at 0 50%,var(--bg) 11px,var(--line) 11.5px,transparent 12.5px) left/24px 24px no-repeat,
+             radial-gradient(circle at 100% 50%,var(--bg) 11px,var(--line) 11.5px,transparent 12.5px) right/24px 24px no-repeat}
