@@ -439,3 +439,8 @@ html.booting #app button:not(.trip):not(.back):not(.fab):not(#sheet *),html.boot
 /* Trip card: tighter, currencies right-aligned (on the same line when it fits) */
 .ticket{padding:16px 18px;row-gap:4px}
 .ticket .meta{gap:4px 16px;padding-top:8px;margin-top:4px}
+/* Header: back arrow beside the logo inside a trip; tighter header */
+.brand{padding-bottom:8px}
+.brand .lead{display:flex;align-items:center;gap:2px;min-width:0}
+.back-icon{display:grid;place-items:center;width:36px;height:40px;min-height:40px;padding:0;margin-left:-8px;border:none;background:none;border-radius:8px;color:var(--accent-text)}
+.back-icon:hover{background:var(--accent-soft)}

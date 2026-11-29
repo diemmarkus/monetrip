@@ -3,11 +3,11 @@ import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signI
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, query, where, onSnapshot, getDoc, setDoc as fsSet, updateDoc as fsUpdate, deleteDoc as fsDelete, arrayUnion, deleteField, FieldPath }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js?v=129";
-import { settle, balances } from "./settle.js?v=129";
-import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=129";
-import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=129";
-import { legalDoc } from "./legal.js?v=129";
+import { firebaseConfig } from "./firebase-config.js?v=130";
+import { settle, balances } from "./settle.js?v=130";
+import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=130";
+import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=130";
+import { legalDoc } from "./legal.js?v=130";
 
 const CURRENCIES = ["EUR","USD","GBP","CHF","CZK","HUF","PLN","TRY","SEK","NOK","DKK","JPY","CAD","AUD","THB"];
 const $ = (s, r = document) => r.querySelector(s);
@@ -448,7 +448,7 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => ap
 function closeMenu() { if (!ui.menuOpen) return; ui.menuOpen = false; const m = $("#acctmenu"); if (m) m.hidden = true; $("#acctbtn")?.setAttribute("aria-expanded", "false"); }
 document.addEventListener("click", e => { if (ui.menuOpen && !e.target.closest?.(".acct")) closeMenu(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && ui.menuOpen) { closeMenu(); $("#acctbtn")?.focus(); } });
-function brand() {
+function brand(onBack) {
   const guest = me?.isAnonymous;
   const other = lang === "de" ? "en" : "de";
   let right;
@@ -476,13 +476,20 @@ function brand() {
         avatar(36)),
       menu);
   }
-  return h("div", { class: "brand" }, h("div", { class: "top" },
+  // Inside a trip: a back arrow in the header row replaces the separate "← All trips" line.
+  let backBtn = null;
+  if (onBack) {
+    backBtn = h("button", { type: "button", class: "back-icon", title: tr("trip.allTrips"), "aria-label": tr("trip.allTrips"), onclick: onBack });
+    backBtn.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
+  }
+  return h("div", { class: "brand" + (onBack ? " with-back" : "") }, h("div", { class: "top" },
+    h("div", { class: "lead" }, backBtn,
     // Logo and name lead to the start page (trip list), from anywhere.
     h("a", { class: "id", href: "./", "aria-label": tr("brand.home"), onclick: ev => {
         ev.preventDefault(); ui.legal = null; ui.renaming = null; goHome(); scrollTo(0, 0);
       } }, h("span", { class: "logo", "aria-hidden": "true" }),
       h("div", { class: "words" }, h("span", { class: "name", text: "MoneTrip" }),
-        h("span", { class: "tag", text: tr("brand.tag") }))),
+        h("span", { class: "tag", text: tr("brand.tag") })))),
     right));
 }
 
@@ -682,18 +689,18 @@ function refreshExpenses() {
   saveSnapshot();
 }
 function tripView() {
-  const t = cur.trip, back = h("button", { class: "back", onclick: goHome }, tr("trip.allTrips"));
-  if (cur.missing) return [brand(), back, h("div", { class: "panel" }, h("p", { class: "muted", text: tr("trip.missing") }))];
+  const t = cur.trip, head = () => brand(() => { goHome(); scrollTo(0, 0); });
+  if (cur.missing) return [head(), h("div", { class: "panel" }, h("p", { class: "muted", text: tr("trip.missing") }))];
   // No loading screen: the busy bar at the top shows that data is on its way. Until the trip itself
   // is known only the header shows; until its expenses arrive, everything built from them waits
   // (panels marked "needs-exp", analytics and the ticket's totals), so nothing shows wrong zeros.
-  if (!t) return [brand(), back];
+  if (!t) return [head()];
   const waiting = !cur.expLoaded;
   const mine = myMemberId(t), ccy = t.currency, ids = Object.keys(t.members || {});
   const { bal, paid, share } = balances(t.members, cur.expenses);
   const spends = cur.expenses.filter(e => e.kind !== "payment");
   const total = spends.reduce((s, e) => s + Math.round(e.amount * (e.rate || 1) * 100), 0);
-  const out = [brand(), back];
+  const out = [head()];
 
   const isAdmin = t.createdBy === me.uid;
   const pencil = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
