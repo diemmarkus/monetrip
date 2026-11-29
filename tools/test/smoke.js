@@ -61,6 +61,7 @@ fs.mkdirSync(OUT, { recursive: true });
     await p.waitForTimeout(4500);
     ok("slow net: unseen trip loads", (await p.$(".ticket")) !== null && (await p.$$(".swipe")).length === 1);
   }
+  ok("no stray null/undefined text", !/\b(null|undefined)\b/.test(await p.$eval("#app", e => e.innerText)));
   ok("no page errors", errs.length === 0); if (errs.length) console.log(errs);
   await b.close();
 })();

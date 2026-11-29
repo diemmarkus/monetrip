@@ -3,11 +3,11 @@ import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signI
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, query, where, onSnapshot, getDoc, setDoc as fsSet, updateDoc as fsUpdate, deleteDoc as fsDelete, arrayUnion, deleteField, FieldPath }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js?v=130";
-import { settle, balances } from "./settle.js?v=130";
-import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=130";
-import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=130";
-import { legalDoc } from "./legal.js?v=130";
+import { firebaseConfig } from "./firebase-config.js?v=131";
+import { settle, balances } from "./settle.js?v=131";
+import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=131";
+import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=131";
+import { legalDoc } from "./legal.js?v=131";
 
 const CURRENCIES = ["EUR","USD","GBP","CHF","CZK","HUF","PLN","TRY","SEK","NOK","DKK","JPY","CAD","AUD","THB"];
 const $ = (s, r = document) => r.querySelector(s);
@@ -584,7 +584,8 @@ function render() {
     if (el.id.startsWith("xf")) continue; // filter fields are drawn from ui state, never restored
     if (keepX || !oldX?.contains(el)) saved[el.id] = el.type === "checkbox" ? el.checked : el.value;
   }
-  app.replaceChildren(...(ui.legal ? legalView(ui.legal) : !me ? signInView() : ui.guestConfirm ? guestConfirmView() : cur.id ? tripView() : homeView()), legalFooter());
+  // Views may return null for optional parts (e.g. the install card); replaceChildren would print "null".
+  app.replaceChildren(...[...(ui.legal ? legalView(ui.legal) : !me ? signInView() : ui.guestConfirm ? guestConfirmView() : cur.id ? tripView() : homeView()), legalFooter()].filter(n => n != null && n !== false));
   const sp = document.getElementById("splash");
   if (sp && !sp.classList.contains("done")) { sp.classList.add("done"); setTimeout(() => sp.remove(), 400); }
   for (const [id, v] of Object.entries(saved)) { const el = document.getElementById(id); if (!el) continue; if (el.type === "checkbox") el.checked = v; else el.value = v; }
