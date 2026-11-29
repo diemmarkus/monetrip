@@ -3,11 +3,11 @@ import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signI
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, query, where, onSnapshot, getDoc, setDoc as fsSet, updateDoc as fsUpdate, deleteDoc as fsDelete, arrayUnion, deleteField, FieldPath }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js?v=133";
-import { settle, balances } from "./settle.js?v=133";
-import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=133";
-import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=133";
-import { legalDoc } from "./legal.js?v=133";
+import { firebaseConfig } from "./firebase-config.js?v=134";
+import { settle, balances } from "./settle.js?v=134";
+import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=134";
+import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=134";
+import { legalDoc } from "./legal.js?v=134";
 
 const CURRENCIES = ["EUR","USD","GBP","CHF","CZK","HUF","PLN","TRY","SEK","NOK","DKK","JPY","CAD","AUD","THB"];
 const $ = (s, r = document) => r.querySelector(s);
@@ -725,8 +725,7 @@ function tripView() {
   if (isAdmin && ui.renaming !== t.id) titleBlock.querySelector(".icon-btn").innerHTML = pencil;
 
   out.push(h("div", { class: "ticket" },
-    h("div", { style: "min-width:0" }, h("div", { class: "lbl", text: tr("trip.label") }), titleBlock),
-    h("div", { style: "text-align:right" }, h("div", { class: "lbl", text: tr("tripCode") }), h("div", { class: "ref", text: t.code })),
+    h("div", { style: "min-width:0;grid-column:1/-1" }, titleBlock), // just the name; the code lives under People → Invite
     h("div", { class: "meta", style: waiting ? "visibility:hidden" : null }, h("span", {}, tr("trip.total"), h("b", { class: "num", text: money(total, ccy) })), h("span", {}, tr("people", { n: ids.length })), h("span", {}, tr("expenses", { n: spends.length })))));
 
   if (!mine && guestName && !cur.autoJoined) {
@@ -1104,7 +1103,8 @@ function tripView() {
           if (!b.dataset.sure) { b.dataset.sure = "1"; chip.classList.add("confirm"); b.textContent = tr("ppl.removeSure"); setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; chip.classList.remove("confirm"); b.textContent = "✕"; } }, 3000); return; }
           b.disabled = true; removeMember(t, id);
         } }, "✕") : null))),
-    h("div", {}, h("h3", { text: tr("ppl.invite"), style: "margin-bottom:6px" }),
+    h("div", {}, h("div", { class: "invite-head" }, h("h3", { text: tr("ppl.invite") }),
+        h("span", { class: "invite-code" }, tr("tripCode") + " ", h("b", { class: "num", text: t.code }))),
       h("div", { class: "linkbox" },
         h("input", { id: "invlink", readonly: true, value: link, "aria-label": tr("ppl.inviteLink"), onfocus: e => e.target.select() }),
         linkBtn(ICON_COPY, tr("copy"), async () => {
