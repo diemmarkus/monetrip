@@ -439,4 +439,3 @@ html.booting #app button:not(.trip):not(.back):not(.fab):not(#sheet *),html.boot
 /* Trip card: tighter, currencies right-aligned (on the same line when it fits) */
 .ticket{padding:16px 18px;row-gap:4px}
 .ticket .meta{gap:4px 16px;padding-top:8px;margin-top:4px}
-.ticket .meta .cur{margin-left:auto;text-align:right}
