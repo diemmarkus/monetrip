@@ -3,11 +3,11 @@ import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signI
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, query, where, onSnapshot, getDoc, setDoc as fsSet, updateDoc as fsUpdate, deleteDoc as fsDelete, arrayUnion, deleteField, FieldPath }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js?v=140";
-import { settle, balances } from "./settle.js?v=140";
-import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=140";
-import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=140";
-import { legalDoc } from "./legal.js?v=140";
+import { firebaseConfig } from "./firebase-config.js?v=143";
+import { settle, balances } from "./settle.js?v=143";
+import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=143";
+import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=143";
+import { legalDoc } from "./legal.js?v=143";
 
 const CURRENCIES = ["EUR","USD","GBP","CHF","CZK","HUF","PLN","TRY","SEK","NOK","DKK","JPY","CAD","AUD","THB"];
 const $ = (s, r = document) => r.querySelector(s);
@@ -743,7 +743,7 @@ function tripView() {
   const total = spends.reduce((s, e) => s + Math.round(e.amount * (e.rate || 1) * 100), 0);
   const out = [head()];
 
-  const isAdmin = t.createdBy === me.uid;
+  const isAdmin = t.createdBy === me.uid; // the trip creator can edit everything
   const pencil = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
   const titleBlock = isAdmin && ui.renaming === t.id
     ? h("form", { class: "rename", onsubmit: async e => {
@@ -1044,7 +1044,11 @@ function tripView() {
     h("button", { class: "fab", id: "fab", "aria-label": tr("x.add"), title: tr("x.add"), hidden: !!ui.sheetOpen, onclick: openSheet }, h("span", { "aria-hidden": "true", text: "+" })));
 
   /* expenses */
-  const hasOwn = cur.expenses.some(e => e.by === mine && e.kind !== "payment");
+  const isCreator = t.createdBy === me.uid;
+  // The trip creator may edit and delete everything; everyone else only what they added themselves.
+  const canDelete = e => isCreator || e.by === mine;
+  const canEdit = e => e.kind !== "payment" && canDelete(e);
+  const hasOwn = cur.expenses.some(canEdit), hasDeletable = cur.expenses.some(canDelete);
   // Filters (this device only): text search, person (paid by or shares in), kind.
   const fq = normName(ui.fq || ""), fp = ui.fp && t.members[ui.fp] ? ui.fp : "", fk = ["paid", "for", "pay"].includes(ui.fk) ? ui.fk : "";
   // "Paid by" / "Paid for" are about the picked person, or about you when the person filter is Everyone.
@@ -1093,15 +1097,15 @@ function tripView() {
   out.push(h("div", { class: "panel needs-exp", id: "xpanel" },
     h("div", { class: "top" }, h("h2", { text: tr("list.title") }),
       cur.expenses.length ? filterBtn : null),
-    cur.expenses.length ? h("div", { class: "hint", text: hasOwn ? tr("list.swipeBoth") : tr("list.swipeDel") }) : null,
+    cur.expenses.length ? h("div", { class: "hint", text: hasOwn ? (isCreator ? tr("list.swipeAll") : tr("list.swipeBoth")) : hasDeletable ? tr("list.swipeDel") : "" }) : null,
     filterBar,
     !cur.expenses.length ? h("div", { class: "empty", text: tr("list.empty") })
     : !list.length ? h("div", { class: "empty", text: tr("filter.none") })
     : h("div", { class: "list" }, shownList.flatMap((e, i) => {
-      const base = Math.round(e.amount * (e.rate || 1) * 100), isPay = e.kind === "payment", own = e.by === mine && !isPay;
+      const base = Math.round(e.amount * (e.rate || 1) * 100), isPay = e.kind === "payment", own = canEdit(e);
       const fg = h("div", { class: "li xp" + (isPay ? " payment" : "") + (ui.editing === e.id ? " is-editing" : ""), tabindex: 0,
-          "aria-label": `${e.desc}, ${fmt(e.amount, e.currency)}. ${own ? tr("list.ariaEdit") : ""}${tr("list.ariaDel")}`,
-          onkeydown: ev => { if (own && ev.key.toLowerCase() === "e") startEdit(e); else if (ev.key === "Delete") deleteExpense(t, e); } },
+          "aria-label": `${e.desc}, ${fmt(e.amount, e.currency)}. ${own ? tr("list.ariaEdit") : ""}${canDelete(e) ? tr("list.ariaDel") : ""}`,
+          onkeydown: ev => { if (own && ev.key.toLowerCase() === "e") startEdit(e); else if (ev.key === "Delete" && canDelete(e)) deleteExpense(t, e); } },
         h("span", { class: "xi", "aria-hidden": "true", text: isPay ? "💸" : iconFor(t, e) }),
         h("b", { text: isPay ? `${memberName(t, e.paidBy)} → ${memberName(t, e.split[0])}` : e.desc }),
         h("span", { class: "act" }, h("span", { class: "num", text: fmt(e.amount, e.currency) })),
@@ -1113,7 +1117,7 @@ function tripView() {
         h("div", { class: "sw-bg sw-del", "aria-hidden": "true" }, tr("list.delete")),
         h("div", { class: "sw-bg sw-edit", "aria-hidden": "true" }, tr("list.edit")),
         fg);
-      attachSwipe(row, fg, { left: () => deleteExpense(t, e), right: own ? () => startEdit(e) : null });
+      attachSwipe(row, fg, { left: canDelete(e) ? () => deleteExpense(t, e) : null, right: own ? () => startEdit(e) : null });
       const key = dayKey(e);
       if (i > 0 && dayKey(shownList[i - 1]) === key) return [row];
       const dayTotal = list.filter(x => dayKey(x) === key).reduce((sum, x) => sum + amountOf(x), 0);

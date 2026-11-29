@@ -56,12 +56,12 @@ Money inside the app is integer **cents** in the trip currency: `Math.round(amou
   opening a *new* invite link is asked "Are you {name}?" so nobody lands in someone else's guest account.
 - **Names are unique per trip** (case/space-insensitive, `normName`). A guest typing the name of a
   not-joined member claims that spot.
-- **Admin** (`createdBy`) can rename/delete the trip and remove people — only people no expense involves.
-  These admin checks are app-side; the rules still let any member update the trip document.
+- **Creator** (`createdBy`) can edit everything: rename, photo, any expense, remove people (only people no expense
+  involves), delete the trip. Others edit and delete only expenses they added. Only trip deletion is enforced by the rules.
 - **Settle up** stores a plan; **Mark paid** writes a `kind: "payment"` expense and drops that transfer;
   the rest of the plan stays valid. Plan shows a "stale" notice when expenses change afterwards.
 - **Expense sheet** is a bottom sheet opened by the floating +; Add/Save sits in the pinned header.
-  Swipe left = delete (with Undo), swipe right = edit (own expenses only).
+  Swipe left = delete (with Undo), swipe right = edit (own expenses; the creator: any).
 - Filters on the expense list (search, person → their share, all/expenses/payments) are per device (`ui` state).
 - Exchange rates: ECB via Frankfurter, cached 6 h in `localStorage["mt-fx"]`; the rate stays editable.
 - Theme: Light/Dark switch in the avatar menu, preselected from the system; `localStorage["mt-theme"]`.
