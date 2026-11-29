@@ -517,3 +517,7 @@ html.booting #app .trip-swipe{pointer-events:auto} /* trip rows open during sign
 .pay-hint{margin:0}
 @media (max-width:480px){.payback .pay{grid-template-columns:1fr auto auto}.payback .pay button{grid-column:auto}}
 .hero .settle-btn.is-open{background:none;border:1.5px solid var(--accent-text);color:var(--accent-text)}
+/* Pay back inside the trip card */
+.hero-bal .payback{display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
+.pay-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.pay-head h3{margin:0}

@@ -3,11 +3,11 @@ import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signI
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, query, where, onSnapshot, getDoc, setDoc as fsSet, updateDoc as fsUpdate, deleteDoc as fsDelete, arrayUnion, arrayRemove, deleteField, FieldPath }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js?v=160";
-import { settle, balances } from "./settle.js?v=160";
-import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=160";
-import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=160";
-import { legalDoc } from "./legal.js?v=160";
+import { firebaseConfig } from "./firebase-config.js?v=161";
+import { settle, balances } from "./settle.js?v=161";
+import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=161";
+import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=161";
+import { legalDoc } from "./legal.js?v=161";
 
 const CURRENCIES = ["EUR","USD","GBP","CHF","CZK","HUF","PLN","TRY","SEK","NOK","DKK","JPY","CAD","AUD","THB"];
 const $ = (s, r = document) => r.querySelector(s);
@@ -878,6 +878,7 @@ function tripView() {
   if (!mine) { out.push(whoPicker()); return out; }
 
   /* settlement */
+  let paybackEl = null;
   // An open Pay back plan is live: always worked out from the current balances, so it follows every
   // added, edited, deleted or paid expense (t.settlement only records that the plan is open).
   const s = t.settlement ? { ...t.settlement, currency: ccy, transfers: settle(bal) } : null;
@@ -893,20 +894,13 @@ function tripView() {
         svgBtn({ type: "button", class: "pay-ok", title: tr("pay.markPaid"), "aria-label": `${tr("pay.markPaid")}: ${memberName(t, x.from)} → ${memberName(t, x.to)}`,
           onclick: ev => markPaid(t, x, ev.currentTarget) }, ICONS.check));
     };
-    out.push(h("div", { class: "panel needs-exp payback" },
-      h("div", { class: "top" }, h("h2", { text: tr("pay.title") }),
-        h("span", { class: "head-right" },
-          s.transfers.length ? h("span", { class: "muted", text: tr("pay.left", { n: s.transfers.length }) }) : null,
-          h("button", { class: "icon-btn close-btn", title: tr("pay.close"), "aria-label": tr("pay.close"), onclick: async ev => {
-            // Hide straight away and save, without a confirmation toast.
-            const panel = ev.currentTarget.closest(".panel");
-            panel.hidden = true;
-            try { await updateDoc(doc(db, "trips", t.id), { settlement: null }); }
-            catch { panel.hidden = false; toast(tr("pay.closeFailed")); }
-          } }, "✕"))),
+    // Lives inside the trip card, between the balances and the Settle up / Close button (which toggles it).
+    paybackEl = h("div", { class: "payback" },
+      h("div", { class: "pay-head" }, h("h3", { text: tr("pay.title") }),
+        s.transfers.length ? h("span", { class: "muted small", text: tr("pay.left", { n: s.transfers.length }) }) : null),
       !s.transfers.length ? h("p", { class: "muted", text: tr("pay.allEven") }) : null,
       s.transfers.length ? h("div", { class: "pay-list" }, minePay.map(row), others.map(row)) : null,
-      s.transfers.length ? h("p", { class: "muted small pay-hint", text: tr("pay.tapToMark") }) : null));
+      s.transfers.length ? h("p", { class: "muted small pay-hint", text: tr("pay.tapToMark") }) : null);
   }
 
   /* balances */
@@ -961,10 +955,10 @@ function tripView() {
         catch { toast(tr("bal.saveFailed")); ev.target.disabled = false; }
       } }, tr("bal.settle"));
   const ticketIdx = out.findIndex(n => n?.classList?.contains("ticket"));
-  const stub = h("div", { class: "hero-bal needs-exp" }, balanceBody(), settleBtn);
+  const stub = h("div", { class: "hero-bal needs-exp" }, balanceBody(), paybackEl, settleBtn);
   // Teal head and white body; the colour change alone separates them.
   if (ticketIdx >= 0) out[ticketIdx] = h("section", { class: "hero" }, out[ticketIdx], stub);
-  else out.push(h("div", { class: "panel needs-exp" }, balanceBody(), settleBtn));
+  else out.push(h("div", { class: "panel needs-exp" }, balanceBody(), paybackEl, settleBtn));
 
   /* add expense */
   const xerr = h("p", { class: "err", hidden: true });
