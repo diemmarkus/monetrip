@@ -3,11 +3,11 @@ import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signI
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, query, where, onSnapshot, getDoc, setDoc as fsSet, updateDoc as fsUpdate, deleteDoc as fsDelete, arrayUnion, arrayRemove, deleteField, FieldPath }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js?v=153";
-import { settle, balances } from "./settle.js?v=153";
-import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=153";
-import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=153";
-import { legalDoc } from "./legal.js?v=153";
+import { firebaseConfig } from "./firebase-config.js?v=152";
+import { settle, balances } from "./settle.js?v=152";
+import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=152";
+import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=152";
+import { legalDoc } from "./legal.js?v=152";
 
 const CURRENCIES = ["EUR","USD","GBP","CHF","CZK","HUF","PLN","TRY","SEK","NOK","DKK","JPY","CAD","AUD","THB"];
 const $ = (s, r = document) => r.querySelector(s);
@@ -849,17 +849,13 @@ function tripView() {
   if (s) {
     const stale = cur.expenses.some(e => (e.changed || e.at || 0) > s.at) || s.count !== cur.expenses.length;
     const minePay = s.transfers.filter(x => x.from === mine || x.to === mine), others = s.transfers.filter(x => !(x.from === mine || x.to === mine));
-    // Right after Settle up the plan unfolds and a 💸 flies across each transfer (resumes, not restarts, on redraws).
-    const age = ui.justSettled ? Date.now() - ui.justSettled : Infinity, anim = age < 2200;
-    let k = 0;
     const row = x => {
-      const isMine = x.from === mine || x.to === mine, i = k++;
+      const isMine = x.from === mine || x.to === mine;
       const label = x.from === mine ? [tr("pay.youPay"), h("b", { text: memberName(t, x.to) })] : x.to === mine ? [h("b", { text: memberName(t, x.from) }), tr("pay.paysYou")] : [h("b", { text: memberName(t, x.from) }), h("span", { class: "arrow" }, " → "), h("b", { text: memberName(t, x.to) })];
-      return h("div", { class: "pay" + (isMine ? " mine" : ""), style: `--i:${i}` }, anim ? h("span", { class: "coin", "aria-hidden": "true", text: "💸" }) : null,
-        h("span", {}, label), h("span", { class: "num", text: money(x.amount, s.currency || ccy) }),
+      return h("div", { class: "pay" + (isMine ? " mine" : "") }, h("span", {}, label), h("span", { class: "num", text: money(x.amount, s.currency || ccy) }),
         h("button", { onclick: ev => markPaid(t, x, ev.currentTarget) }, tr("pay.markPaid")));
     };
-    out.push(h("div", { class: "panel needs-exp payback" + (anim ? " entering" : ""), style: anim ? `--d:${-age}ms` : null },
+    out.push(h("div", { class: "panel needs-exp" },
       h("div", { class: "top" }, h("h2", { text: tr("pay.title") }),
         h("span", { class: "head-right" },
           h("span", { class: "muted", text: tr("pay.left", { n: s.transfers.length }) }),
@@ -918,11 +914,7 @@ function tripView() {
   // Balances live inside the trip card: teal head (name, totals), balances and Settle up below.
   const settleBtn = ids.every(id => bal[id] === 0) ? null : h("button", { class: "primary settle-btn", onclick: async ev => {
       ev.target.disabled = true; const transfers = settle(bal);
-      ui.justSettled = Date.now();
-      try {
-        await updateDoc(doc(db, "trips", t.id), { settlement: { at: Date.now(), by: mine, currency: ccy, count: cur.expenses.length, transfers }, paid: {} });
-        setTimeout(() => $(".payback")?.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }), 60);
-      }
+      try { await updateDoc(doc(db, "trips", t.id), { settlement: { at: Date.now(), by: mine, currency: ccy, count: cur.expenses.length, transfers }, paid: {} }); }
       catch { toast(tr("bal.saveFailed")); ev.target.disabled = false; }
     } }, s ? tr("bal.settleAgain") : tr("bal.settle"));
   const ticketIdx = out.findIndex(n => n?.classList?.contains("ticket"));
