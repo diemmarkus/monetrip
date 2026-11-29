@@ -3,11 +3,11 @@ import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signI
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, query, where, onSnapshot, getDoc, setDoc as fsSet, updateDoc as fsUpdate, deleteDoc as fsDelete, arrayUnion, arrayRemove, deleteField, FieldPath }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js?v=146";
-import { settle, balances } from "./settle.js?v=146";
-import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=146";
-import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=146";
-import { legalDoc } from "./legal.js?v=146";
+import { firebaseConfig } from "./firebase-config.js?v=147";
+import { settle, balances } from "./settle.js?v=147";
+import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=147";
+import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=147";
+import { legalDoc } from "./legal.js?v=147";
 
 const CURRENCIES = ["EUR","USD","GBP","CHF","CZK","HUF","PLN","TRY","SEK","NOK","DKK","JPY","CAD","AUD","THB"];
 const $ = (s, r = document) => r.querySelector(s);
@@ -715,9 +715,16 @@ function homeView() {
   const archivedTrips = trips.filter(isArchived);
   if (ui.showArchived && !archivedTrips.length) ui.showArchived = false;
   const shown = ui.showArchived ? archivedTrips : trips.filter(t => !isArchived(t));
+  // The badge counts trips archived since you last looked at the archive (remembered per device).
+  let seen = []; try { seen = JSON.parse(localStorage.getItem("mt-arch-seen") || "[]"); } catch {}
+  const unseen = archivedTrips.filter(t => !seen.includes(t.id)).length;
   const archBtn = archivedTrips.length ? svgBtn({ type: "button", class: "arch-btn" + (ui.showArchived ? " on" : ""), "aria-pressed": String(!!ui.showArchived),
       title: ui.showArchived ? tr("arch.hide") : tr("arch.show"), "aria-label": ui.showArchived ? tr("arch.hide") : tr("arch.show"),
-      onclick: () => { ui.showArchived = !ui.showArchived; render(); } }, ICONS.archive + (ui.showArchived ? "" : `<b>${archivedTrips.length}</b>`)) : null;
+      onclick: () => {
+        ui.showArchived = !ui.showArchived;
+        if (ui.showArchived) try { localStorage.setItem("mt-arch-seen", JSON.stringify(archivedTrips.map(t => t.id))); } catch {}
+        render();
+      } }, ICONS.archive + (ui.showArchived || !unseen ? "" : `<b>${unseen}</b>`)) : null;
   const list = shown.length ? h("div", { class: "trips" }, shown.map(t => {
       const n = Object.keys(t.members || {}).length;
       const fg = h("button", { class: "trip", onclick: () => openTrip(t.id) },
