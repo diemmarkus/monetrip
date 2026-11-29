@@ -3,11 +3,11 @@ import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signI
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, query, where, onSnapshot, getDoc, setDoc as fsSet, updateDoc as fsUpdate, deleteDoc as fsDelete, arrayUnion, deleteField, FieldPath }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js?v=136";
-import { settle, balances } from "./settle.js?v=136";
-import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=136";
-import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=136";
-import { legalDoc } from "./legal.js?v=136";
+import { firebaseConfig } from "./firebase-config.js?v=139";
+import { settle, balances } from "./settle.js?v=139";
+import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=139";
+import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=139";
+import { legalDoc } from "./legal.js?v=139";
 
 const CURRENCIES = ["EUR","USD","GBP","CHF","CZK","HUF","PLN","TRY","SEK","NOK","DKK","JPY","CAD","AUD","THB"];
 const $ = (s, r = document) => r.querySelector(s);
@@ -528,6 +528,35 @@ function rememberExpenses(id, list) {
   delete expCache[id]; expCache[id] = list; // newest last
   const ids = Object.keys(expCache); for (const old of ids.slice(0, Math.max(0, ids.length - EXP_CACHE_TRIPS))) delete expCache[old];
 }
+/* ---------- trip header photo ----------
+   Stored inside the trip document as a small JPEG data URL (no Firebase Storage needed, which would
+   require a paid plan). Scaled down on the phone to fit well under Firestore's 1 MB document limit. */
+async function shrinkPhoto(file) {
+  const img = await createImageBitmap(file).catch(() => null) || await new Promise((ok, no) => {
+    const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(file);
+  });
+  for (const [maxW, q] of [[1200, .72], [1000, .65], [800, .6], [640, .55]]) {
+    const scale = Math.min(1, maxW / img.width, (maxW * .75) / img.height);
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    const url = c.toDataURL("image/jpeg", q);
+    if (url.length < 260000) return url;
+  }
+  throw new Error("too big");
+}
+async function setTripPhoto(t, file) {
+  toast(tr("photo.saving"));
+  try {
+    const photo = await shrinkPhoto(file);
+    await updateDoc(doc(db, "trips", t.id), { photo });
+    ui.renaming = null; render(); toast(tr("photo.saved"));
+  } catch { toast(tr("photo.failed")); }
+}
+async function removeTripPhoto(t) {
+  try { await updateDoc(doc(db, "trips", t.id), { photo: deleteField() }); ui.renaming = null; render(); }
+  catch { toast(tr("photo.failed")); }
+}
 function saveSnapshot() {
   if (booting || !me) return;
   clearTimeout(snapTimer);
@@ -535,7 +564,7 @@ function saveSnapshot() {
     try {
       const withTrip = cur.id && cur.trip;
       localStorage.setItem(SNAP_KEY, JSON.stringify({ uid: me.uid, name: me.displayName || "", photo: googlePhoto(), email: me.email || "", anon: !!me.isAnonymous,
-        trips, tripId: withTrip ? cur.id : null, trip: withTrip ? cur.trip : null, expenses: withTrip ? cur.expenses : [], expCache }));
+        trips: trips.map(({ photo, ...rest }) => rest), tripId: withTrip ? cur.id : null, trip: withTrip ? cur.trip : null, expenses: withTrip ? cur.expenses : [], expCache }));
     } catch {}
   }, 500);
 }
@@ -714,17 +743,23 @@ function tripView() {
         try { await updateDoc(doc(db, "trips", t.id), { name: n }); ui.renaming = null; render(); toast(tr("trip.renamed")); }
         catch { e.target.querySelector("button").disabled = false; toast(tr("trip.renameFailed")); }
       } },
+        // Edit in place: same size as the title, an underline instead of a box, ✓ / ✕ on the same line.
         h("input", { id: "rname", name: "rname", value: t.name, maxlength: 60, required: true, "aria-label": tr("home.tripName"),
+          autocomplete: "off", enterkeyhint: "done", class: t.name.length > 18 ? "long" : null,
           onkeydown: e => { if (e.key === "Escape") { ui.renaming = null; render(); } } }),
-        h("div", { class: "rename-actions" },
-          h("button", { type: "submit", class: "on-accent" }, tr("save")),
-          h("button", { type: "button", class: "ghost on-accent", onclick: () => { ui.renaming = null; render(); } }, tr("cancel"))))
+        h("button", { type: "submit", class: "rn-ok", title: tr("save"), "aria-label": tr("save") }, "✓"),
+        h("button", { type: "button", class: "rn-x", title: tr("cancel"), "aria-label": tr("cancel"), onclick: () => { ui.renaming = null; render(); } }, "✕"),
+        // Optional header photo (admin only, like renaming).
+        h("div", { class: "rn-photo" },
+          h("label", { class: "rn-photo-btn" }, t.photo ? tr("photo.change") : tr("photo.add"),
+            h("input", { type: "file", accept: "image/*", hidden: true, onchange: e => { const f = e.target.files?.[0]; if (f) setTripPhoto(t, f); e.target.value = ""; } })),
+          t.photo ? h("button", { type: "button", class: "rn-photo-btn", onclick: () => removeTripPhoto(t) }, tr("photo.remove")) : null))
     : h("div", { class: "title-row" }, h("h1", { class: t.name.length > 18 ? "long" : null, text: t.name }),
         isAdmin ? h("button", { class: "icon-btn", title: tr("trip.rename"), "aria-label": tr("trip.rename"),
           onclick: () => { ui.renaming = t.id; render(); const i = document.getElementById("rname"); i.value = t.name; i.focus(); i.select(); } }) : null);
   if (isAdmin && ui.renaming !== t.id) titleBlock.querySelector(".icon-btn").innerHTML = pencil;
 
-  out.push(h("div", { class: "ticket" },
+  out.push(h("div", { class: "ticket" + (t.photo ? " has-photo" : ""), style: t.photo ? `--photo:url("${t.photo}")` : null },
     h("div", { style: "min-width:0;grid-column:1/-1" }, titleBlock), // just the name; the code lives under People → Invite
     h("div", { class: "meta", style: waiting ? "visibility:hidden" : null }, h("span", {}, tr("trip.total"), h("b", { class: "num", text: money(total, ccy) })), h("span", {}, tr("people", { n: ids.length })), h("span", {}, tr("expenses", { n: spends.length })))));
 
