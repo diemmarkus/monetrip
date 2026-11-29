@@ -23,7 +23,7 @@ self.addEventListener("activate", e => {
 const ROOT = new URL("./", location).pathname; // "/monetrip/"
 const APP_PAGES = new Set([ROOT, ROOT + "index.html"]);
 const FIREBASE_SDK = /^https:\/\/www\.gstatic\.com\/firebasejs\/\d/;
-const STATIC_EXT = /\.(js|css|woff2|png|svg|ico|webmanifest)$/;
+const STATIC_EXT = /\.(js|css|woff2|png|svg|ico)$/; // not the manifest: Android must always see its current colours
 
 self.addEventListener("fetch", e => {
   const req = e.request;
