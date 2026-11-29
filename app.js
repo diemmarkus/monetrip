@@ -3,11 +3,11 @@ import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signI
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, query, where, onSnapshot, getDoc, setDoc as fsSet, updateDoc as fsUpdate, deleteDoc as fsDelete, arrayUnion, deleteField, FieldPath }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js?v=132";
-import { settle, balances } from "./settle.js?v=132";
-import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=132";
-import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=132";
-import { legalDoc } from "./legal.js?v=132";
+import { firebaseConfig } from "./firebase-config.js?v=134";
+import { settle, balances } from "./settle.js?v=134";
+import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=134";
+import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=134";
+import { legalDoc } from "./legal.js?v=134";
 
 const CURRENCIES = ["EUR","USD","GBP","CHF","CZK","HUF","PLN","TRY","SEK","NOK","DKK","JPY","CAD","AUD","THB"];
 const $ = (s, r = document) => r.querySelector(s);
@@ -719,7 +719,7 @@ function tripView() {
         h("div", { class: "rename-actions" },
           h("button", { type: "submit", class: "on-accent" }, tr("save")),
           h("button", { type: "button", class: "ghost on-accent", onclick: () => { ui.renaming = null; render(); } }, tr("cancel"))))
-    : h("div", { class: "title-row" }, h("h1", { text: t.name }),
+    : h("div", { class: "title-row" }, h("h1", { class: t.name.length > 18 ? "long" : null, text: t.name }),
         isAdmin ? h("button", { class: "icon-btn", title: tr("trip.rename"), "aria-label": tr("trip.rename"),
           onclick: () => { ui.renaming = t.id; render(); const i = document.getElementById("rname"); i.value = t.name; i.focus(); i.select(); } }) : null);
   if (isAdmin && ui.renaming !== t.id) titleBlock.querySelector(".icon-btn").innerHTML = pencil;
