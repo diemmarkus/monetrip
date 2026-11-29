@@ -3,11 +3,11 @@ import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signI
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, query, where, onSnapshot, getDoc, setDoc as fsSet, updateDoc as fsUpdate, deleteDoc as fsDelete, arrayUnion, arrayRemove, deleteField, FieldPath }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js?v=152";
-import { settle, balances } from "./settle.js?v=152";
-import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=152";
-import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=152";
-import { legalDoc } from "./legal.js?v=152";
+import { firebaseConfig } from "./firebase-config.js?v=154";
+import { settle, balances } from "./settle.js?v=154";
+import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=154";
+import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=154";
+import { legalDoc } from "./legal.js?v=154";
 
 const CURRENCIES = ["EUR","USD","GBP","CHF","CZK","HUF","PLN","TRY","SEK","NOK","DKK","JPY","CAD","AUD","THB"];
 const $ = (s, r = document) => r.querySelector(s);
@@ -246,8 +246,39 @@ async function addMember(name, withMe) {
 }
 
 /* ---------- settle up: record a payment ---------- */
+/* ---------- confetti (Mark paid) ----------
+   A one-off canvas over the whole screen; pieces burst from the button, fall with a little drift and fade.
+   Skipped for people who turned on "reduce motion". */
+function confetti(fromEl, big = false) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const r = fromEl?.getBoundingClientRect?.() || { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
+  const cv = h("canvas", { class: "confetti", "aria-hidden": "true" }), dpr = Math.min(2, devicePixelRatio || 1);
+  cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; document.body.append(cv);
+  const g = cv.getContext("2d"); g.scale(dpr, dpr);
+  const css = getComputedStyle(document.documentElement);
+  const cols = ["--cat-1", "--cat-2", "--cat-3", "--cat-4", "--cat-5", "--cat-6", "--accent"].map(v => css.getPropertyValue(v).trim()).filter(Boolean);
+  const x0 = r.left + r.width / 2, y0 = r.top + r.height / 2, n = big ? 220 : 110;
+  const parts = Array.from({ length: n }, () => {
+    const a = -Math.PI / 2 + (Math.random() - .5) * Math.PI * (big ? 1.5 : 1.1), v = (big ? 9 : 7) + Math.random() * (big ? 9 : 6);
+    return { x: x0, y: y0, vx: Math.cos(a) * v, vy: Math.sin(a) * v, w: 5 + Math.random() * 6, h: 8 + Math.random() * 8,
+      rot: Math.random() * 6.3, vr: (Math.random() - .5) * .4, c: cols[(Math.random() * cols.length) | 0], round: Math.random() < .25 };
+  });
+  const t0 = performance.now(), life = big ? 2600 : 1900;
+  (function frame(now) {
+    const t = now - t0; g.clearRect(0, 0, innerWidth, innerHeight);
+    for (const p of parts) {
+      p.vy += .32; p.vx *= .985; p.vy *= .985; p.x += p.vx + Math.sin((t + p.rot * 100) / 180) * .6; p.y += p.vy; p.rot += p.vr;
+      g.save(); g.globalAlpha = Math.max(0, 1 - Math.max(0, t - life * .6) / (life * .4));
+      g.translate(p.x, p.y); g.rotate(p.rot); g.fillStyle = p.c;
+      if (p.round) { g.beginPath(); g.arc(0, 0, p.w / 2, 0, 6.3); g.fill(); } else g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.rot * 2)) + 2);
+      g.restore();
+    }
+    if (t < life) requestAnimationFrame(frame); else cv.remove();
+  })(t0);
+}
 async function markPaid(t, x, btn) {
   btn.disabled = true;
+  confetti(btn, t.settlement.transfers.length === 1); // the last transfer gets the big burst
   const id = rid(), now = Date.now();
   const payment = { kind: "payment", desc: "Payment", amount: x.amount / 100, currency: t.settlement.currency || t.currency, rate: 1,
     paidBy: x.from, split: [x.to], at: now, date: isoDay(now), by: myMemberId(t) };
@@ -259,13 +290,7 @@ async function markPaid(t, x, btn) {
     const rest = before.transfers.filter(y => !(y.from === x.from && y.to === x.to));
     const count = cur.expenses.filter(e => e.id !== id).length + 1;
     await updateDoc(doc(db, "trips", t.id), { settlement: rest.length ? { ...before, transfers: rest, at: Date.now(), count } : null, paid: {} });
-    toast(rest.length ? tr("pay.recorded") : tr("pay.allSettled"), { label: tr("undo"), run: async () => {
-      try {
-        await deleteDoc(doc(db, "trips", t.id, "expenses", id));
-        await updateDoc(doc(db, "trips", t.id), { settlement: { ...before, at: Date.now(), count: Math.max(0, count - 1) }, paid: {} });
-        toast(tr("pay.undone"));
-      } catch { toast(tr("pay.undoFailed")); }
-    } });
+    // No toast: the confetti is the confirmation. A payment can still be swiped away in the expense list.
   } catch { btn.disabled = false; toast(tr("pay.failed")); }
 }
 

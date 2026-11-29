@@ -503,3 +503,4 @@ html.booting #app .trip-swipe{pointer-events:auto} /* trip rows open during sign
 .trip.has-photo{min-height:132px;align-items:flex-end;padding-top:56px;
   background:linear-gradient(180deg,transparent 0%,transparent 25%,color-mix(in srgb,var(--surface) 75%,transparent) 68%,var(--surface) 100%),var(--photo) center 25%/cover no-repeat,var(--surface)} /* show more of the top of the photo (faces) */
 .trip.has-photo strong,.trip.has-photo .muted,.trip.has-photo .code{text-shadow:0 0 10px var(--surface),0 0 2px var(--surface)}
+.confetti{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:200}
