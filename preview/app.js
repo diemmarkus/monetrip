@@ -3,11 +3,11 @@ import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signI
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, query, where, onSnapshot, getDoc, setDoc as fsSet, updateDoc as fsUpdate, deleteDoc as fsDelete, arrayUnion, deleteField, FieldPath }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js?v=138";
-import { settle, balances } from "./settle.js?v=138";
-import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=138";
-import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=138";
-import { legalDoc } from "./legal.js?v=138";
+import { firebaseConfig } from "./firebase-config.js?v=140";
+import { settle, balances } from "./settle.js?v=140";
+import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=140";
+import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=140";
+import { legalDoc } from "./legal.js?v=140";
 
 const CURRENCIES = ["EUR","USD","GBP","CHF","CZK","HUF","PLN","TRY","SEK","NOK","DKK","JPY","CAD","AUD","THB"];
 const $ = (s, r = document) => r.querySelector(s);
@@ -821,7 +821,7 @@ function tripView() {
           balPayers.map(id => h("i", { style: `flex-grow:${paid[id]};background:${segColor(id)}` })))) : null,
       rows);
   };
-  // Draft: balances live inside the trip card (teal header + white "ticket stub" below a perforation).
+  // Balances live inside the trip card: teal head (name, totals), balances and Settle up below.
   const settleBtn = ids.every(id => bal[id] === 0) ? null : h("button", { class: "primary settle-btn", onclick: async ev => {
       ev.target.disabled = true; const transfers = settle(bal);
       try { await updateDoc(doc(db, "trips", t.id), { settlement: { at: Date.now(), by: mine, currency: ccy, count: cur.expenses.length, transfers }, paid: {} }); }
@@ -829,8 +829,8 @@ function tripView() {
     } }, s ? tr("bal.settleAgain") : tr("bal.settle"));
   const ticketIdx = out.findIndex(n => n?.classList?.contains("ticket"));
   const stub = h("div", { class: "hero-bal needs-exp" }, balanceBody(), settleBtn);
-  // Perforation between head and stub: a dotted line with half-circle notches on both edges.
-  if (ticketIdx >= 0) out[ticketIdx] = h("section", { class: "hero" }, out[ticketIdx], h("div", { class: "perf", "aria-hidden": "true" }), stub);
+  // Teal head and white body; the colour change alone separates them.
+  if (ticketIdx >= 0) out[ticketIdx] = h("section", { class: "hero" }, out[ticketIdx], stub);
   else out.push(h("div", { class: "panel needs-exp" }, balanceBody(), settleBtn));
 
   /* add expense */
