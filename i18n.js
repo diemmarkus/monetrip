@@ -46,7 +46,7 @@ const DICT = {
     "home.homeCcy": "Home currency", "home.homeCcyHint": "Everyone settles up in this",
     "home.tripCcy": "Trip currency", "home.tripCcyHint": "What you'll mostly pay in",
     "home.yourName": "Your name on this trip", "home.yourNamePh": "Your name", "home.create": "Create trip",
-    "home.joinTitle": "Join with a trip code",
+    "home.joinTitle": "Join a trip",
     "home.joinHint": "Got an invite? Enter the six-character code, or just open the invite link.",
     "home.settled": " · settled",
     "arch.archive": "Archive", "arch.restore": "Restore", "arch.done": "{name} archived", "arch.restored": "{name} is back in your trips", "arch.failed": "That didn't work. Try again.",

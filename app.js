@@ -3,11 +3,11 @@ import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signI
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, query, where, onSnapshot, getDoc, setDoc as fsSet, updateDoc as fsUpdate, deleteDoc as fsDelete, arrayUnion, arrayRemove, deleteField, FieldPath }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js?v=147";
-import { settle, balances } from "./settle.js?v=147";
-import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=147";
-import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=147";
-import { legalDoc } from "./legal.js?v=147";
+import { firebaseConfig } from "./firebase-config.js?v=148";
+import { settle, balances } from "./settle.js?v=148";
+import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=148";
+import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=148";
+import { legalDoc } from "./legal.js?v=148";
 
 const CURRENCIES = ["EUR","USD","GBP","CHF","CZK","HUF","PLN","TRY","SEK","NOK","DKK","JPY","CAD","AUD","THB"];
 const $ = (s, r = document) => r.querySelector(s);
@@ -542,6 +542,7 @@ function rememberExpenses(id, list) {
 /* ---------- small line icons ---------- */
 const ICON = d => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICONS = {
+  arrow: ICON('<path d="M5 12h14M13 6l6 6-6 6"/>'),
   check: ICON('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
   x: ICON('<path d="M6 6l12 12M18 6L6 18"/>'),
   camera: ICON('<path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.5" r="3.5"/>'),
@@ -707,10 +708,13 @@ function homeView() {
       try { jerr.hidden = true; await joinByCode(e.target.jcode.value); } catch (x) { jerr.hidden = false; jerr.textContent = x.known ? x.message : tr("err.join"); }
     } },
     h("h2", { text: tr("home.joinTitle") }),
-    h("p", { class: "muted", text: tr("home.joinHint") }),
-    h("div", { class: "row" },
-      h("label", { class: "grow" }, tr("tripCode"), h("input", { id: "jcode", name: "jcode", placeholder: tr("codePh"), maxlength: 6, required: true, autocapitalize: "characters", style: "font-family:var(--mono);letter-spacing:.2em;text-transform:uppercase" })),
-      h("button", { type: "submit" }, tr("joinTrip"))), jerr);
+    // One combined field: code + join arrow (like the invite link). The arrow lights up at 6 characters.
+    h("div", { class: "codebox" },
+      h("input", { id: "jcode", name: "jcode", placeholder: tr("tripCode"), "aria-label": tr("tripCode"), maxlength: 6, required: true,
+        autocapitalize: "characters", autocomplete: "off", spellcheck: "false", enterkeyhint: "go",
+        oninput: e => { const v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); if (v !== e.target.value) e.target.value = v;
+          e.target.form.querySelector("button").classList.toggle("ready", v.length === 6); } }),
+      svgBtn({ type: "submit", title: tr("joinTrip"), "aria-label": tr("joinTrip") }, ICONS.arrow)), jerr);
   // Archived trips are hidden from this person's list; the archive button shows them instead.
   const archivedTrips = trips.filter(isArchived);
   if (ui.showArchived && !archivedTrips.length) ui.showArchived = false;
