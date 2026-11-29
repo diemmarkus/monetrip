@@ -444,3 +444,13 @@ html.booting #app button:not(.trip):not(.back):not(.fab):not(#sheet *),html.boot
 .brand .lead{display:flex;align-items:center;gap:2px;min-width:0}
 .back-icon{display:grid;place-items:center;width:36px;height:40px;min-height:40px;padding:0;margin-left:-8px;border:none;background:none;border-radius:8px;color:var(--accent-text)}
 .back-icon:hover{background:var(--accent-soft)}
+/* Draft: trip card + balances as one ticket */
+.hero{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.hero .ticket{border-radius:0;padding-bottom:14px}
+.hero-bal{position:relative;padding:18px 18px 16px;display:flex;flex-direction:column;gap:12px;border-top:2px dashed color-mix(in srgb,var(--accent-ink) 25%,transparent)}
+.hero-bal::before,.hero-bal::after{content:"";position:absolute;top:-10px;width:18px;height:18px;border-radius:50%;background:var(--bg)}
+.hero-bal::before{left:-10px}.hero-bal::after{right:-10px}
+.hero-bal .bal-flat{gap:12px}
+.hero-bal .bal-head{font-size:19px}
+.hero-bal .list .li:first-child{padding-top:4px}
+.hero .settle-btn{width:100%}
