@@ -85,7 +85,7 @@ const DICT = {
     "bal.title": "Balances",
     "bal.done": { one: "Done: {n} transfer settles everything", other: "Done: {n} transfers settle everything" },
     "bal.alreadyEven": "Everyone is already even", "bal.saveFailed": "Couldn't save the plan. Try again.",
-    "bal.settle": "Settle up", "bal.settleAgain": "Settle up again",
+    "bal.settle": "Settle up", "bal.closePlan": "Close pay back", "bal.settleAgain": "Settle up again",
     "bal.paidShare": "paid {paid} · share {share}",
     "bal.owes": "{from} owes {to} {amount}", "bal.youOwe": "You owe {to} {amount}", "bal.owesYou": "{from} owes you {amount}", "bal.even": "You're even", "bal.whoPaid": "Who paid",
 
@@ -227,7 +227,7 @@ const DICT = {
     "bal.title": "Saldo",
     "bal.done": { one: "Fertig! Eine Überweisung reicht", other: "Fertig! {n} Überweisungen reichen" },
     "bal.alreadyEven": "Alle sind schon quitt", "bal.saveFailed": "Die Abrechnung konnte nicht gespeichert werden. Bitte nochmal versuchen.",
-    "bal.settle": "Abrechnen", "bal.settleAgain": "Neu abrechnen",
+    "bal.settle": "Abrechnen", "bal.closePlan": "Abrechnung ausblenden", "bal.settleAgain": "Neu abrechnen",
     "bal.paidShare": "bezahlt {paid} · Anteil {share}",
     "bal.owes": "{from} schuldet {to} {amount}", "bal.youOwe": "Du schuldest {to} {amount}", "bal.owesYou": "{from} schuldet dir {amount}", "bal.even": "Ihr seid quitt", "bal.whoPaid": "Wer hat bezahlt",
 
