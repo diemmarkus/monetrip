@@ -3,11 +3,11 @@ import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signI
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, query, where, onSnapshot, getDoc, setDoc as fsSet, updateDoc as fsUpdate, deleteDoc as fsDelete, arrayUnion, deleteField, FieldPath }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js?v=134";
-import { settle, balances } from "./settle.js?v=134";
-import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=134";
-import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=134";
-import { legalDoc } from "./legal.js?v=134";
+import { firebaseConfig } from "./firebase-config.js?v=135";
+import { settle, balances } from "./settle.js?v=135";
+import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=135";
+import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=135";
+import { legalDoc } from "./legal.js?v=135";
 
 const CURRENCIES = ["EUR","USD","GBP","CHF","CZK","HUF","PLN","TRY","SEK","NOK","DKK","JPY","CAD","AUD","THB"];
 const $ = (s, r = document) => r.querySelector(s);
@@ -829,7 +829,8 @@ function tripView() {
     } }, s ? tr("bal.settleAgain") : tr("bal.settle"));
   const ticketIdx = out.findIndex(n => n?.classList?.contains("ticket"));
   const stub = h("div", { class: "hero-bal needs-exp" }, balanceBody(), settleBtn);
-  if (ticketIdx >= 0) out[ticketIdx] = h("section", { class: "hero" }, out[ticketIdx], stub);
+  // Perforation between head and stub: a dotted line with half-circle notches on both edges.
+  if (ticketIdx >= 0) out[ticketIdx] = h("section", { class: "hero" }, out[ticketIdx], h("div", { class: "perf", "aria-hidden": "true" }), stub);
   else out.push(h("div", { class: "panel needs-exp" }, balanceBody(), settleBtn));
 
   /* add expense */
