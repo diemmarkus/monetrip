@@ -458,19 +458,8 @@ html.booting #app button:not(.trip):not(.back):not(.fab):not(#sheet *),html.boot
 .invite-code{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
 .invite-code b{font-size:15px;letter-spacing:.15em;color:var(--ink);text-transform:none;margin-left:4px}
 .hero .ticket{padding-top:14px}
-/* Ticket perforation */
-.hero{overflow:visible;position:relative}
-.hero .ticket{border-radius:14px 14px 0 0}
+/* Trip card: teal head straight onto the white balances */
+.hero .ticket{border-radius:0;padding-bottom:14px}
 .hero .ticket .meta{border-top:none;padding-top:2px;margin-top:0}
-.hero-bal{border-top:none;border-radius:0 0 14px 14px;padding-top:16px}
-.perf{position:relative;height:0;margin:0 14px}
-/* Punched holes: page background showing through, with a faint rim like a cut edge */
-.perf::before{content:"";position:absolute;left:10px;right:10px;top:-12px;height:24px;
-  /* same size as the edge notches (r 11px), spread evenly with "space" so none is cut off */
-  background:radial-gradient(circle,var(--bg) 11px,var(--line) 11.5px,transparent 12.5px) 0 0/34px 24px space no-repeat}
-.perf::after{content:"";position:absolute;left:-15px;right:-15px;top:-12px;height:24px;
-  background:radial-gradient(circle at 0 50%,var(--bg) 11px,var(--line) 11.5px,transparent 12.5px) left/24px 24px no-repeat,
-             radial-gradient(circle at 100% 50%,var(--bg) 11px,var(--line) 11.5px,transparent 12.5px) right/24px 24px no-repeat}
-/* room for the big holes */
-.hero .ticket{padding-bottom:24px}
-.hero-bal{padding-top:24px}
+.hero-bal{border-top:none;padding-top:16px}
+.hero-bal::before,.hero-bal::after{content:none}
