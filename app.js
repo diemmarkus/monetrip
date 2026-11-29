@@ -3,11 +3,11 @@ import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signI
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, query, where, onSnapshot, getDoc, setDoc as fsSet, updateDoc as fsUpdate, deleteDoc as fsDelete, arrayUnion, deleteField, FieldPath }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js?v=123";
-import { settle, balances } from "./settle.js?v=123";
-import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=123";
-import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=123";
-import { legalDoc } from "./legal.js?v=123";
+import { firebaseConfig } from "./firebase-config.js?v=124";
+import { settle, balances } from "./settle.js?v=124";
+import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=124";
+import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=124";
+import { legalDoc } from "./legal.js?v=124";
 
 const CURRENCIES = ["EUR","USD","GBP","CHF","CZK","HUF","PLN","TRY","SEK","NOK","DKK","JPY","CAD","AUD","THB"];
 const $ = (s, r = document) => r.querySelector(s);
@@ -782,8 +782,9 @@ function tripView() {
   const byNameBal = [...ids].sort((a, b) => memberName(t, a).localeCompare(memberName(t, b), locale(), { sensitivity: "base" }));
   const nonZero = ids.map(id => Math.abs(bal[id])).filter(v => v > 0);
   const uniform = ids.length >= 2 && nonZero.every(v => v === nonZero[0]);
-  const SEG = ["var(--accent)", "var(--seg-2)", "var(--bar-neg)", "var(--muted)"]; // distinct in light and dark
-  const segColor = id => SEG[byNameBal.indexOf(id) % SEG.length];
+  // Same person colours as the statistics: ranked by how much they paid, top spender gets --cat-1.
+  const balPayers = byNameBal.filter(id => paid[id] > 0).sort((a, b) => paid[b] - paid[a]);
+  const segColor = id => { const i = balPayers.indexOf(id); return i >= 0 && i < CAT_COLORS ? `var(--cat-${i + 1})` : "var(--cat-other)"; };
   const totalPaid = ids.reduce((sum, id) => sum + paid[id], 0);
   const balanceBody = () => {
     const rows = h("div", { class: "list" }, byNameBal.map(id => {
@@ -809,7 +810,7 @@ function tripView() {
       totalPaid ? h("div", {},
         h("h3", { text: tr("bal.whoPaid"), style: "margin-bottom:6px" }),
         h("div", { class: "stack", role: "img", "aria-label": byNameBal.map(id => `${memberName(t, id)} ${money(paid[id], ccy)}`).join(", ") },
-          byNameBal.filter(id => paid[id] > 0).map(id => h("i", { style: `flex-grow:${paid[id]};background:${segColor(id)}` })))) : null,
+          balPayers.map(id => h("i", { style: `flex-grow:${paid[id]};background:${segColor(id)}` })))) : null,
       rows);
   };
   out.push(h("div", { class: "panel needs-exp" },
