@@ -3,11 +3,11 @@ import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signI
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, query, where, onSnapshot, getDoc, setDoc as fsSet, updateDoc as fsUpdate, deleteDoc as fsDelete, arrayUnion, arrayRemove, deleteField, FieldPath }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js?v=148";
-import { settle, balances } from "./settle.js?v=148";
-import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=148";
-import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=148";
-import { legalDoc } from "./legal.js?v=148";
+import { firebaseConfig } from "./firebase-config.js?v=149";
+import { settle, balances } from "./settle.js?v=149";
+import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=149";
+import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=149";
+import { legalDoc } from "./legal.js?v=149";
 
 const CURRENCIES = ["EUR","USD","GBP","CHF","CZK","HUF","PLN","TRY","SEK","NOK","DKK","JPY","CAD","AUD","THB"];
 const $ = (s, r = document) => r.querySelector(s);
@@ -744,7 +744,8 @@ function homeView() {
     h("h2", { text: tr("signin.startOwn") }),
     h("p", { class: "muted", text: tr("home.guestNote") }),
     h("button", { class: "primary", style: "align-self:flex-start", onclick: saveWithGoogle }, tr("auth.saveWithGoogle")));
-  return [brand(), installCard(), h("div", { class: "home-head" }, h("h1", { text: ui.showArchived ? tr("arch.title") : tr("home.yourTrips") }), archBtn),
+  // In the archive the header gets the back arrow, which returns to your trips.
+  return [brand(ui.showArchived ? () => { ui.showArchived = false; render(); scrollTo(0, 0); } : undefined), ui.showArchived ? null : installCard(), h("div", { class: "home-head" }, h("h1", { text: ui.showArchived ? tr("arch.title") : tr("home.yourTrips") }), archBtn),
     ui.showArchived ? h("p", { class: "muted small", text: tr("arch.hint") }) : null, list,
     ...(ui.showArchived ? [] : [me.isAnonymous ? guestNote : createForm, joinForm])];
 }
