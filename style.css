@@ -451,3 +451,16 @@ html.booting #app button:not(.trip):not(.back):not(.fab):not(#sheet *),html.boot
 .title-row h1,.ticket h1{overflow-wrap:anywhere;min-width:0}
 .pay b,.li b,.chip,.bal-head,.menu-who b{overflow-wrap:anywhere}
 .ticket h1.long{font-size:22px;line-height:1.2}
+/* Trip card: teal head (name, totals) straight onto the white balances + Settle up */
+.hero{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.hero .ticket{border-radius:0;padding-top:14px;padding-bottom:14px}
+.hero .ticket .meta{border-top:none;padding-top:2px;margin-top:0}
+.hero-bal{padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.hero-bal .bal-flat{gap:12px}
+.hero-bal .bal-head{font-size:19px}
+.hero-bal .list .li:first-child{padding-top:4px}
+.hero .settle-btn{width:100%}
+/* Trip code sits on the Invite line in People */
+.invite-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:6px}
+.invite-code{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.invite-code b{font-size:15px;letter-spacing:.15em;color:var(--ink);text-transform:none;margin-left:4px}
