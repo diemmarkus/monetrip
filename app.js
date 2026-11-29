@@ -3,11 +3,11 @@ import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signI
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, query, where, onSnapshot, getDoc, setDoc as fsSet, updateDoc as fsUpdate, deleteDoc as fsDelete, arrayUnion, arrayRemove, deleteField, FieldPath }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js?v=155";
-import { settle, balances } from "./settle.js?v=155";
-import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=155";
-import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=155";
-import { legalDoc } from "./legal.js?v=155";
+import { firebaseConfig } from "./firebase-config.js?v=156";
+import { settle, balances } from "./settle.js?v=156";
+import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=156";
+import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=156";
+import { legalDoc } from "./legal.js?v=156";
 
 const CURRENCIES = ["EUR","USD","GBP","CHF","CZK","HUF","PLN","TRY","SEK","NOK","DKK","JPY","CAD","AUD","THB"];
 const $ = (s, r = document) => r.querySelector(s);
@@ -870,9 +870,10 @@ function tripView() {
   if (!mine) { out.push(whoPicker()); return out; }
 
   /* settlement */
-  const s = t.settlement;
+  // A plan made before the latest expense changes is outdated: don't show it (Settle up makes a fresh one).
+  const stale = !!t.settlement && (cur.expenses.some(e => (e.changed || e.at || 0) > t.settlement.at) || t.settlement.count !== cur.expenses.length);
+  const s = stale ? null : t.settlement;
   if (s) {
-    const stale = cur.expenses.some(e => (e.changed || e.at || 0) > s.at) || s.count !== cur.expenses.length;
     // Compact plan: one line per transfer (from → to, amount, round ✓ to mark it paid); yours first and highlighted.
     const minePay = s.transfers.filter(x => x.from === mine || x.to === mine), others = s.transfers.filter(x => !(x.from === mine || x.to === mine));
     const who = id => { if (id !== mine) return memberName(t, id); const y = tr("you"); return y.charAt(0).toUpperCase() + y.slice(1); };
@@ -895,7 +896,6 @@ function tripView() {
             try { await updateDoc(doc(db, "trips", t.id), { settlement: null }); }
             catch { panel.hidden = false; toast(tr("pay.closeFailed")); }
           } }, "✕"))),
-      stale ? h("p", { class: "notice", text: tr("pay.stale") }) : null,
       !s.transfers.length ? h("p", { class: "muted", text: tr("pay.allEven") }) : null,
       s.transfers.length ? h("div", { class: "pay-list" }, minePay.map(row), others.map(row)) : null,
       s.transfers.length ? h("p", { class: "muted small pay-hint", text: tr("pay.tapToMark") }) : null));
