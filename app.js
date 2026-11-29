@@ -3,11 +3,11 @@ import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signI
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, query, where, onSnapshot, getDoc, setDoc as fsSet, updateDoc as fsUpdate, deleteDoc as fsDelete, arrayUnion, deleteField, FieldPath }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js?v=125";
-import { settle, balances } from "./settle.js?v=125";
-import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=125";
-import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=125";
-import { legalDoc } from "./legal.js?v=125";
+import { firebaseConfig } from "./firebase-config.js?v=126";
+import { settle, balances } from "./settle.js?v=126";
+import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=126";
+import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=126";
+import { legalDoc } from "./legal.js?v=126";
 
 const CURRENCIES = ["EUR","USD","GBP","CHF","CZK","HUF","PLN","TRY","SEK","NOK","DKK","JPY","CAD","AUD","THB"];
 const $ = (s, r = document) => r.querySelector(s);
@@ -815,7 +815,8 @@ function tripView() {
   };
   out.push(h("div", { class: "panel needs-exp" },
     h("div", { class: "top" }, tr("bal.title") ? h("h2", { text: tr("bal.title") }) : null,
-      h("button", { class: "primary", disabled: !cur.expenses.length, onclick: async ev => {
+      // Nothing to settle when everyone is even (or there are no expenses yet): no button.
+      ids.every(id => bal[id] === 0) ? null : h("button", { class: "primary", onclick: async ev => {
         ev.target.disabled = true; const transfers = settle(bal);
         try { await updateDoc(doc(db, "trips", t.id), { settlement: { at: Date.now(), by: mine, currency: ccy, count: cur.expenses.length, transfers }, paid: {} }); }
         catch { toast(tr("bal.saveFailed")); ev.target.disabled = false; }
