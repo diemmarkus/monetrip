@@ -3,11 +3,11 @@ import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signI
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, query, where, onSnapshot, getDoc, setDoc as fsSet, updateDoc as fsUpdate, deleteDoc as fsDelete, arrayUnion, arrayRemove, deleteField, FieldPath }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js?v=156";
-import { settle, balances } from "./settle.js?v=156";
-import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=156";
-import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=156";
-import { legalDoc } from "./legal.js?v=156";
+import { firebaseConfig } from "./firebase-config.js?v=157";
+import { settle, balances } from "./settle.js?v=157";
+import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=157";
+import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=157";
+import { legalDoc } from "./legal.js?v=157";
 
 const CURRENCIES = ["EUR","USD","GBP","CHF","CZK","HUF","PLN","TRY","SEK","NOK","DKK","JPY","CAD","AUD","THB"];
 const $ = (s, r = document) => r.querySelector(s);

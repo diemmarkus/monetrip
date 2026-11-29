@@ -513,7 +513,6 @@ html.booting #app .trip-swipe{pointer-events:auto} /* trip rows open during sign
 .pay-who .arrow{color:var(--muted);font-weight:400}
 .payback .pay .num{font-size:15px;font-weight:600}
 .pay-ok{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--accent-text);background:var(--surface);color:var(--accent-text)}
-.payback .pay.mine .pay-ok{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .pay-ok:active{transform:scale(.92)}
 .pay-hint{margin:0}
 @media (max-width:480px){.payback .pay{grid-template-columns:1fr auto auto}.payback .pay button{grid-column:auto}}
