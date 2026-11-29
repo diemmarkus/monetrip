@@ -3,11 +3,11 @@ import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signI
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, query, where, onSnapshot, getDoc, setDoc as fsSet, updateDoc as fsUpdate, deleteDoc as fsDelete, arrayUnion, arrayRemove, deleteField, FieldPath }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js?v=157";
-import { settle, balances } from "./settle.js?v=157";
-import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=157";
-import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=157";
-import { legalDoc } from "./legal.js?v=157";
+import { firebaseConfig } from "./firebase-config.js?v=158";
+import { settle, balances } from "./settle.js?v=158";
+import { autoIcon, PICKS, categoryFor, CAT_ICON } from "./icons.js?v=158";
+import { t as tr, lang, setLang, locale, decimalSep } from "./i18n.js?v=158";
+import { legalDoc } from "./legal.js?v=158";
 
 const CURRENCIES = ["EUR","USD","GBP","CHF","CZK","HUF","PLN","TRY","SEK","NOK","DKK","JPY","CAD","AUD","THB"];
 const $ = (s, r = document) => r.querySelector(s);
@@ -249,6 +249,16 @@ async function addMember(name, withMe) {
 /* ---------- confetti (Mark paid) ----------
    A one-off canvas over the whole screen; pieces burst from the button, fall with a little drift and fade.
    Skipped for people who turned on "reduce motion". */
+// After Settle up: bring the new Pay back card into view, as much of it as fits (whole card if it fits,
+// otherwise its top), keeping clear of the header area and the floating + button.
+function revealPayback(tries = 20) {
+  const el = $(".payback");
+  if (!el) { if (tries > 0) setTimeout(() => revealPayback(tries - 1), 50); return; }
+  const r = el.getBoundingClientRect(), top = 16, bottom = 96, room = innerHeight - top - bottom;
+  const y = scrollY + (r.height <= room ? r.bottom - (innerHeight - bottom) : r.top - top);
+  if (r.top >= top && r.bottom <= innerHeight - bottom) return; // already fully visible
+  scrollTo({ top: Math.max(0, y), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
 function confetti(fromEl, big = false) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const r = fromEl?.getBoundingClientRect?.() || { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
@@ -942,7 +952,7 @@ function tripView() {
   // Balances live inside the trip card: teal head (name, totals), balances and Settle up below.
   const settleBtn = ids.every(id => bal[id] === 0) ? null : h("button", { class: "primary settle-btn", onclick: async ev => {
       ev.target.disabled = true; const transfers = settle(bal);
-      try { await updateDoc(doc(db, "trips", t.id), { settlement: { at: Date.now(), by: mine, currency: ccy, count: cur.expenses.length, transfers }, paid: {} }); }
+      try { await updateDoc(doc(db, "trips", t.id), { settlement: { at: Date.now(), by: mine, currency: ccy, count: cur.expenses.length, transfers }, paid: {} }); revealPayback(); }
       catch { toast(tr("bal.saveFailed")); ev.target.disabled = false; }
     } }, s ? tr("bal.settleAgain") : tr("bal.settle"));
   const ticketIdx = out.findIndex(n => n?.classList?.contains("ticket"));
