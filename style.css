@@ -503,3 +503,15 @@ html.booting #app .trip-swipe{pointer-events:auto} /* trip rows open during sign
 .trip.has-photo{min-height:132px;align-items:flex-end;padding-top:56px;
   background:linear-gradient(180deg,transparent 0%,transparent 25%,color-mix(in srgb,var(--surface) 75%,transparent) 68%,var(--surface) 100%),var(--photo) center 25%/cover no-repeat,var(--surface)} /* show more of the top of the photo (faces) */
 .trip.has-photo strong,.trip.has-photo .muted,.trip.has-photo .code{text-shadow:0 0 10px var(--surface),0 0 2px var(--surface)}
+/* Settle up animation: the plan unfolds, rows slide in one after another, a 💸 flies across each */
+.pay{position:relative;overflow:hidden}
+.pay .coin{display:none}
+@media (prefers-reduced-motion:no-preference){
+  .payback.entering{animation:pb-in .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d)}
+  .payback.entering .pay{animation:pay-in .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d) + 200ms + var(--i) * 110ms)}
+  .payback.entering .pay .coin{display:block;position:absolute;top:50%;left:-36px;font-size:22px;pointer-events:none;
+    animation:coin-fly 1s ease-in-out both;animation-delay:calc(var(--d) + 450ms + var(--i) * 110ms)}
+}
+@keyframes pb-in{from{opacity:0;transform:translateY(-14px) scale(.98)}}
+@keyframes pay-in{from{opacity:0;transform:translateX(-18px)}}
+@keyframes coin-fly{0%{left:-36px;opacity:0;transform:translateY(-50%) rotate(-15deg)}15%{opacity:1}50%{transform:translateY(-80%) rotate(8deg)}85%{opacity:1}100%{left:calc(100% + 8px);opacity:0;transform:translateY(-50%) rotate(-5deg)}}
